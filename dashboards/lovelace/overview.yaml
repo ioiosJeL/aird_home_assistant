@@ -777,6 +777,18 @@ sections:
         grid_options:
           columns: 4
           rows: auto
+      # Car port floodlight (also comes on for camera detections after
+      # dark, packages/carport_floodlight.yaml)
+      - type: custom:button-card
+        template: room_toggle
+        entity: switch.car_port_floodlight
+        name: Car port floodlight
+        icon: mdi:light-flood-down
+        variables:
+          color: var(--amber-color)
+        grid_options:
+          columns: full
+          rows: auto
 
       # --- System
       - type: heading
