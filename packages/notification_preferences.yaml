@@ -6,6 +6,13 @@ homeassistant:
 
     input_boolean.notify_*:
       <<: *common
+    # Channel icons for the per-event toggles below
+    input_boolean.notify_*_johns_devices:
+      icon: mdi:cellphone
+    input_boolean.notify_*_elizabeth:
+      icon: mdi:cellphone
+    input_boolean.notify_*_kitchen_tts:
+      icon: mdi:speaker-message
 
 # One switch per (notification event x channel: John's devices, Elizabeth's
 # phone, kitchen speaker). Telegram was removed 21 Nov 2026. script.notify_dispatch
@@ -21,351 +28,249 @@ input_boolean:
   # on/off switch per type: input_boolean.camera_alerts_<type>)
   notify_camera_person_johns_devices:
     name: "Camera Person: John's Devices"
-    icon: mdi:cellphone
   notify_camera_person_elizabeth:
     name: "Camera Person: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_camera_person_kitchen_tts:
     name: "Camera Person: Kitchen Speaker"
-    icon: mdi:speaker-message
   notify_camera_vehicle_johns_devices:
     name: "Camera Vehicle: John's Devices"
-    icon: mdi:cellphone
   notify_camera_vehicle_elizabeth:
     name: "Camera Vehicle: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_camera_vehicle_kitchen_tts:
     name: "Camera Vehicle: Kitchen Speaker"
-    icon: mdi:speaker-message
   notify_camera_animal_johns_devices:
     name: "Camera Animal: John's Devices"
-    icon: mdi:cellphone
   notify_camera_animal_elizabeth:
     name: "Camera Animal: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_camera_animal_kitchen_tts:
     name: "Camera Animal: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_safety_alarm_johns_devices:
     name: "Smoke/CO Alarm Heard: John's Devices"
-    icon: mdi:cellphone
   notify_safety_alarm_elizabeth:
     name: "Smoke/CO Alarm Heard: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_safety_alarm_kitchen_tts:
     name: "Smoke/CO Alarm Heard: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_camera_offline_johns_devices:
     name: "Camera Offline: John's Devices"
-    icon: mdi:cellphone
   notify_camera_offline_elizabeth:
     name: "Camera Offline: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_camera_offline_kitchen_tts:
     name: "Camera Offline: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_nvr_storage_low_johns_devices:
     name: "NVR Storage Low: John's Devices"
-    icon: mdi:cellphone
   notify_nvr_storage_low_elizabeth:
     name: "NVR Storage Low: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_nvr_storage_low_kitchen_tts:
     name: "NVR Storage Low: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_print_error_johns_devices:
     name: "3D Print Error: John's Devices"
-    icon: mdi:cellphone
   notify_print_error_elizabeth:
     name: "3D Print Error: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_print_error_kitchen_tts:
     name: "3D Print Error: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_ink_low_johns_devices:
     name: "Printer Ink Low: John's Devices"
-    icon: mdi:cellphone
   notify_ink_low_elizabeth:
     name: "Printer Ink Low: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_ink_low_kitchen_tts:
     name: "Printer Ink Low: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_bin_reminder_johns_devices:
     name: "Bin Reminder: John's Devices"
-    icon: mdi:cellphone
   notify_bin_reminder_elizabeth:
     name: "Bin Reminder: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_bin_reminder_kitchen_tts:
     name: "Bin Reminder: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_power_cut_johns_devices:
     name: "Power Cut: John's Devices"
-    icon: mdi:cellphone
   notify_power_cut_elizabeth:
     name: "Power Cut: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_power_cut_kitchen_tts:
     name: "Power Cut: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_fridge_off_johns_devices:
     name: "Fridge Off: John's Devices"
-    icon: mdi:cellphone
   notify_fridge_off_elizabeth:
     name: "Fridge Off: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_fridge_off_kitchen_tts:
     name: "Fridge Off: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_dishwasher_off_johns_devices:
     name: "Dishwasher Off: John's Devices"
-    icon: mdi:cellphone
   notify_dishwasher_off_elizabeth:
     name: "Dishwasher Off: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_dishwasher_off_kitchen_tts:
     name: "Dishwasher Off: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_fridge_too_active_johns_devices:
     name: "Fridge Too Active: John's Devices"
-    icon: mdi:cellphone
   notify_fridge_too_active_elizabeth:
     name: "Fridge Too Active: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_fridge_too_active_kitchen_tts:
     name: "Fridge Too Active: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_freezer_too_active_johns_devices:
     name: "Freezer Too Active: John's Devices"
-    icon: mdi:cellphone
   notify_freezer_too_active_elizabeth:
     name: "Freezer Too Active: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_freezer_too_active_kitchen_tts:
     name: "Freezer Too Active: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_fridge_too_inactive_johns_devices:
     name: "Fridge Too Inactive: John's Devices"
-    icon: mdi:cellphone
   notify_fridge_too_inactive_elizabeth:
     name: "Fridge Too Inactive: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_fridge_too_inactive_kitchen_tts:
     name: "Fridge Too Inactive: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_freezer_too_inactive_johns_devices:
     name: "Freezer Too Inactive: John's Devices"
-    icon: mdi:cellphone
   notify_freezer_too_inactive_elizabeth:
     name: "Freezer Too Inactive: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_freezer_too_inactive_kitchen_tts:
     name: "Freezer Too Inactive: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_water_heater_backup_johns_devices:
     name: "Water Heater Backup: John's Devices"
-    icon: mdi:cellphone
   notify_water_heater_backup_elizabeth:
     name: "Water Heater Backup: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_water_heater_backup_kitchen_tts:
     name: "Water Heater Backup: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_aurora_visible_johns_devices:
     name: "Aurora Visible: John's Devices"
-    icon: mdi:cellphone
   notify_aurora_visible_elizabeth:
     name: "Aurora Visible: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_aurora_visible_kitchen_tts:
     name: "Aurora Visible: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_device_overheating_johns_devices:
     name: "Device Overheating: John's Devices"
-    icon: mdi:cellphone
   notify_device_overheating_elizabeth:
     name: "Device Overheating: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_device_overheating_kitchen_tts:
     name: "Device Overheating: Kitchen Speaker"
-    icon: mdi:speaker-message
 
 
   # --- Added Nov 2026: see packages/alerts.yaml for the automations ---
 
   notify_print_finished_johns_devices:
     name: "3D Print Finished: John's Devices"
-    icon: mdi:cellphone
   notify_print_finished_elizabeth:
     name: "3D Print Finished: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_print_finished_kitchen_tts:
     name: "3D Print Finished: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_appliance_finished_johns_devices:
     name: "Appliance Finished: John's Devices"
-    icon: mdi:cellphone
   notify_appliance_finished_elizabeth:
     name: "Appliance Finished: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_appliance_finished_kitchen_tts:
     name: "Appliance Finished: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_house_mode_johns_devices:
     name: "House Mode Changed: John's Devices"
-    icon: mdi:cellphone
   notify_house_mode_elizabeth:
     name: "House Mode Changed: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_house_mode_kitchen_tts:
     name: "House Mode Changed: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_network_offline_johns_devices:
     name: "Network Device Offline: John's Devices"
-    icon: mdi:cellphone
   notify_network_offline_elizabeth:
     name: "Network Device Offline: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_network_offline_kitchen_tts:
     name: "Network Device Offline: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_electrical_fault_johns_devices:
     name: "Electrical Fault: John's Devices"
-    icon: mdi:cellphone
   notify_electrical_fault_elizabeth:
     name: "Electrical Fault: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_electrical_fault_kitchen_tts:
     name: "Electrical Fault: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_backups_stale_johns_devices:
     name: "Backups Stale: John's Devices"
-    icon: mdi:cellphone
   notify_backups_stale_elizabeth:
     name: "Backups Stale: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_backups_stale_kitchen_tts:
     name: "Backups Stale: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_frost_warning_johns_devices:
     name: "Frost Warning: John's Devices"
-    icon: mdi:cellphone
   notify_frost_warning_elizabeth:
     name: "Frost Warning: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_frost_warning_kitchen_tts:
     name: "Frost Warning: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_left_on_away_johns_devices:
     name: "Left On While Away: John's Devices"
-    icon: mdi:cellphone
   notify_left_on_away_elizabeth:
     name: "Left On While Away: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_left_on_away_kitchen_tts:
     name: "Left On While Away: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_battery_low_johns_devices:
     name: "Battery Low: John's Devices"
-    icon: mdi:cellphone
   notify_battery_low_elizabeth:
     name: "Battery Low: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_battery_low_kitchen_tts:
     name: "Battery Low: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_weekly_digest_johns_devices:
     name: "Weekly Digest: John's Devices"
-    icon: mdi:cellphone
   notify_weekly_digest_elizabeth:
     name: "Weekly Digest: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_weekly_digest_kitchen_tts:
     name: "Weekly Digest: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   # Birthdays / anniversaries on the morning (calendar.yaml). Default:
   # John's devices on, set by hand 21 Nov 2026.
   notify_birthday_johns_devices:
     name: "Birthday: John's Devices"
-    icon: mdi:cellphone
   notify_birthday_elizabeth:
     name: "Birthday: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_birthday_kitchen_tts:
     name: "Birthday: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   # "That was weird" button (lights_insight.yaml). Default: John's devices
   # on, set by hand 17 Nov 2026.
   notify_oddity_report_johns_devices:
     name: "Something Odd Reported: John's Devices"
-    icon: mdi:cellphone
   notify_oddity_report_elizabeth:
     name: "Something Odd Reported: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_oddity_report_kitchen_tts:
     name: "Something Odd Reported: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   # Clock change reminder (calendar.yaml). Defaults: John's devices and
   # Elizabeth's phone on, set by hand 18 Nov 2026.
   notify_clock_change_johns_devices:
     name: "Clocks Change Tonight: John's Devices"
-    icon: mdi:cellphone
   notify_clock_change_elizabeth:
     name: "Clocks Change Tonight: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_clock_change_kitchen_tts:
     name: "Clocks Change Tonight: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   notify_away_summary_johns_devices:
     name: "While You Were Out: John's Devices"
-    icon: mdi:cellphone
   notify_away_summary_elizabeth:
     name: "While You Were Out: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_away_summary_kitchen_tts:
     name: "While You Were Out: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   # Automation in packages/military_aircraft.yaml
   notify_military_aircraft_johns_devices:
     name: "Military Aircraft Low Overhead: John's Devices"
-    icon: mdi:cellphone
   notify_military_aircraft_elizabeth:
     name: "Military Aircraft Low Overhead: Elizabeth's Phone"
-    icon: mdi:cellphone
   notify_military_aircraft_kitchen_tts:
     name: "Military Aircraft Low Overhead: Kitchen Speaker"
-    icon: mdi:speaker-message
 
   # Global controls read by script.notify_dispatch
   notify_quiet_hours:

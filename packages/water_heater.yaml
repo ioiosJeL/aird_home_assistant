@@ -145,7 +145,7 @@ script:
       - action: climate.set_temperature
         target:
           entity_id: climate.water_heater_backup
-        data_template:
+        data:
           temperature: "{{ states('input_number.water_heater_setpoint') | int }}"
           hvac_mode: heat
 

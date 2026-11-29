@@ -46,7 +46,7 @@ recorder:
       - sensor.lounge_heater_voltage
       - sensor.master_bedroom_heater_voltage
       - sensor.patio_lights_voltage
-      - sensor.external_sockets_voltage
+      - sensor.car_port_floodlight_voltage
       - sensor.workshop_double_switch_voltage
 
     entity_globs:

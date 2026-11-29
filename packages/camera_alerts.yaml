@@ -131,7 +131,7 @@ script:
     mode: restart
     sequence:
       - variables:
-          lights: [switch.external_sockets, light.patio_light, light.front_porch]
+          lights: [switch.car_port_floodlight, light.patio_light, light.front_porch]
           were_off: "{{ lights | select('is_state', 'off') | list }}"
       - action: homeassistant.turn_on
         target:

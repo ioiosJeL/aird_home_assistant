@@ -1,0 +1,94 @@
+# Car port floodlight (switch.car_port_floodlight) on camera detections.
+#
+# After dark, a person or vehicle on any outside camera (driveway, car
+# port, patio) switches the floodlight on. It goes off again once there
+# has been no person/vehicle detection for 5 minutes - every new
+# detection restarts the countdown.
+#
+# Only switches off what it switched on: if the floodlight was already
+# on (button, dashboard, the "Outside lights on" notification button)
+# it is left alone. input_boolean.carport_floodlight_auto records that
+# this automation owns the light; any switch-off clears it.
+
+input_boolean:
+  carport_floodlight_auto:
+    name: Car Port Floodlight - On From Camera
+    icon: mdi:light-flood-down
+
+automation:
+  - id: carport_floodlight_camera_detection
+    alias: Car Port Floodlight On Camera Detection
+    description: >-
+      Floodlight on for a person/vehicle on any outside camera after dark,
+      off after 5 minutes without one (packages/carport_floodlight.yaml)
+    mode: restart
+    triggers:
+      - trigger: state
+        id: detection
+        entity_id:
+          - binary_sensor.driveway_person_detected
+          - binary_sensor.driveway_vehicle_detected
+          - binary_sensor.car_port_person_detected
+          - binary_sensor.car_port_vehicle_detected
+          - binary_sensor.patio_person_detected
+          - binary_sensor.patio_vehicle_detected
+        to: "on"
+      # Restarted mid-countdown: finish the job
+      - trigger: homeassistant
+        id: start
+        event: start
+    actions:
+      - if:
+          - condition: trigger
+            id: detection
+          - condition: state
+            entity_id: binary_sensor.outside_is_dark
+            state: "on"
+          - condition: state
+            entity_id: switch.car_port_floodlight
+            state: "off"
+        then:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.car_port_floodlight
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.carport_floodlight_auto
+          - action: logbook.log
+            data:
+              name: Car Port Floodlight
+              message: >-
+                on - {{ trigger.to_state.name | default(trigger.entity_id) }}
+              entity_id: switch.car_port_floodlight
+
+      # Not ours (off, or switched on by someone/something else): done
+      - condition: state
+        entity_id: input_boolean.carport_floodlight_auto
+        state: "on"
+
+      - delay:
+          minutes: 5
+
+      # Someone switched it off (and maybe back on) meanwhile: theirs now
+      - condition: state
+        entity_id: input_boolean.carport_floodlight_auto
+        state: "on"
+      - action: switch.turn_off
+        target:
+          entity_id: switch.car_port_floodlight
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.carport_floodlight_auto
+
+  - id: carport_floodlight_auto_clear
+    alias: Car Port Floodlight Auto Flag Clear
+    description: Any switch-off of the floodlight ends camera ownership of it
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: switch.car_port_floodlight
+        to: "off"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.carport_floodlight_auto

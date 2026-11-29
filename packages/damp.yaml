@@ -69,152 +69,152 @@ sensor:
 template:
   - sensor:
       # ---- Dew point (room derived from the entity id) ----
-      - &dew
-        name: Workshop Dew Point
+      - name: Workshop Dew Point
         default_entity_id: sensor.workshop_dew_point
         unique_id: workshop_dew_point
-        unit_of_measurement: "°C"
-        device_class: temperature
-        state_class: measurement
-        icon: mdi:water-thermometer-outline
-        availability: &dew_avail >-
-          {% set r = this.entity_id.split('.')[1].split('_dew_point')[0] %}
-          {{ states('sensor.' ~ r ~ '_average_temperature') | is_number
-             and states('sensor.' ~ r ~ '_average_humidity') | float(0) > 0 }}
-        state: >-
-          {% set r = this.entity_id.split('.')[1].split('_dew_point')[0] %}
-          {% set t = states('sensor.' ~ r ~ '_average_temperature') | float %}
-          {% set rh = states('sensor.' ~ r ~ '_average_humidity') | float %}
-          {% set g = log(rh / 100) + 17.62 * t / (243.12 + t) %}
-          {{ (243.12 * g / (17.62 - g)) | round(1) }}
-      - <<: *dew
-        name: Machine Room Dew Point
+        <<: &dew
+          unit_of_measurement: "°C"
+          device_class: temperature
+          state_class: measurement
+          icon: mdi:water-thermometer-outline
+          availability: >-
+            {% set r = this.entity_id.split('.')[1].split('_dew_point')[0] %}
+            {{ states('sensor.' ~ r ~ '_average_temperature') | is_number
+               and states('sensor.' ~ r ~ '_average_humidity') | float(0) > 0 }}
+          state: >-
+            {% set r = this.entity_id.split('.')[1].split('_dew_point')[0] %}
+            {% set t = states('sensor.' ~ r ~ '_average_temperature') | float %}
+            {% set rh = states('sensor.' ~ r ~ '_average_humidity') | float %}
+            {% set g = log(rh / 100) + 17.62 * t / (243.12 + t) %}
+            {{ (243.12 * g / (17.62 - g)) | round(1) }}
+      - name: Machine Room Dew Point
         default_entity_id: sensor.machine_room_dew_point
         unique_id: machine_room_dew_point
-      - <<: *dew
-        name: Master Bedroom Dew Point
+        <<: *dew
+      - name: Master Bedroom Dew Point
         default_entity_id: sensor.master_bedroom_dew_point
         unique_id: master_bedroom_dew_point
+        <<: *dew
 
       # ---- Margin now: room temperature minus dew point ----
-      - &margin
-        name: Workshop Condensation Margin
+      - name: Workshop Condensation Margin
         default_entity_id: sensor.workshop_condensation_margin
         unique_id: workshop_condensation_margin
-        unit_of_measurement: "°C"
-        state_class: measurement
-        icon: mdi:arrow-expand-vertical
-        availability: >-
-          {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
-          {{ states('sensor.' ~ r ~ '_average_temperature') | is_number
-             and states('sensor.' ~ r ~ '_dew_point') | is_number }}
-        state: >-
-          {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
-          {{ (states('sensor.' ~ r ~ '_average_temperature') | float
-              - states('sensor.' ~ r ~ '_dew_point') | float) | round(1) }}
-      - <<: *margin
-        name: Machine Room Condensation Margin
+        <<: &margin
+          unit_of_measurement: "°C"
+          state_class: measurement
+          icon: mdi:arrow-expand-vertical
+          availability: >-
+            {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
+            {{ states('sensor.' ~ r ~ '_average_temperature') | is_number
+               and states('sensor.' ~ r ~ '_dew_point') | is_number }}
+          state: >-
+            {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
+            {{ (states('sensor.' ~ r ~ '_average_temperature') | float
+                - states('sensor.' ~ r ~ '_dew_point') | float) | round(1) }}
+      - name: Machine Room Condensation Margin
         default_entity_id: sensor.machine_room_condensation_margin
         unique_id: machine_room_condensation_margin
-      - <<: *margin
-        name: Master Bedroom Condensation Margin
+        <<: *margin
+      - name: Master Bedroom Condensation Margin
         default_entity_id: sensor.master_bedroom_condensation_margin
         unique_id: master_bedroom_condensation_margin
+        <<: *margin
 
       # ---- Predicted overnight low ----
-      - &low
-        name: Workshop Predicted Low
+      - name: Workshop Predicted Low
         default_entity_id: sensor.workshop_predicted_low
         unique_id: workshop_predicted_low
-        unit_of_measurement: "°C"
-        device_class: temperature
-        state_class: measurement
-        icon: mdi:thermometer-chevron-down
-        availability: >-
-          {% set r = this.entity_id.split('.')[1].split('_predicted_low')[0] %}
-          {{ states('sensor.' ~ r ~ '_temperature_low_24h') | is_number }}
-        # Tonight gets about as cold as last night: the lowest temperature in
-        # the last 24 h already includes whatever the heater did overnight
-        # (e.g. the workshop's 5 C sleep setpoint), whereas the setpoint
-        # right now can be a daytime one.
-        state: >-
-          {% set r = this.entity_id.split('.')[1].split('_predicted_low')[0] %}
-          {{ states('sensor.' ~ r ~ '_temperature_low_24h') | float | round(1) }}
-        attributes:
-          heater_setpoint_now: >-
-            {% set c = 'climate.' ~ this.entity_id.split('.')[1].split('_predicted_low')[0] %}
-            {{ state_attr(c, 'temperature') if is_state(c, 'heat') else 'off' }}
-      - <<: *low
-        name: Machine Room Predicted Low
+        <<: &low
+          unit_of_measurement: "°C"
+          device_class: temperature
+          state_class: measurement
+          icon: mdi:thermometer-chevron-down
+          availability: >-
+            {% set r = this.entity_id.split('.')[1].split('_predicted_low')[0] %}
+            {{ states('sensor.' ~ r ~ '_temperature_low_24h') | is_number }}
+          # Tonight gets about as cold as last night: the lowest temperature in
+          # the last 24 h already includes whatever the heater did overnight
+          # (e.g. the workshop's 5 C sleep setpoint), whereas the setpoint
+          # right now can be a daytime one.
+          state: >-
+            {% set r = this.entity_id.split('.')[1].split('_predicted_low')[0] %}
+            {{ states('sensor.' ~ r ~ '_temperature_low_24h') | float | round(1) }}
+          attributes:
+            heater_setpoint_now: >-
+              {% set c = 'climate.' ~ this.entity_id.split('.')[1].split('_predicted_low')[0] %}
+              {{ state_attr(c, 'temperature') if is_state(c, 'heat') else 'off' }}
+      - name: Machine Room Predicted Low
         default_entity_id: sensor.machine_room_predicted_low
         unique_id: machine_room_predicted_low
-      - <<: *low
-        name: Master Bedroom Predicted Low
+        <<: *low
+      - name: Master Bedroom Predicted Low
         default_entity_id: sensor.master_bedroom_predicted_low
         unique_id: master_bedroom_predicted_low
+        <<: *low
 
       # ---- Predicted margin: predicted low minus dew point ----
-      - &pmargin
-        name: Workshop Condensation Margin Predicted
+      - name: Workshop Condensation Margin Predicted
         default_entity_id: sensor.workshop_condensation_margin_predicted
         unique_id: workshop_condensation_margin_predicted
-        unit_of_measurement: "°C"
-        state_class: measurement
-        icon: mdi:arrow-collapse-vertical
-        availability: >-
-          {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
-          {{ states('sensor.' ~ r ~ '_predicted_low') | is_number
-             and states('sensor.' ~ r ~ '_dew_point') | is_number }}
-        state: >-
-          {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
-          {{ (states('sensor.' ~ r ~ '_predicted_low') | float
-              - states('sensor.' ~ r ~ '_dew_point') | float) | round(1) }}
-      - <<: *pmargin
-        name: Machine Room Condensation Margin Predicted
+        <<: &pmargin
+          unit_of_measurement: "°C"
+          state_class: measurement
+          icon: mdi:arrow-collapse-vertical
+          availability: >-
+            {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
+            {{ states('sensor.' ~ r ~ '_predicted_low') | is_number
+               and states('sensor.' ~ r ~ '_dew_point') | is_number }}
+          state: >-
+            {% set r = this.entity_id.split('.')[1].split('_condensation_margin')[0] %}
+            {{ (states('sensor.' ~ r ~ '_predicted_low') | float
+                - states('sensor.' ~ r ~ '_dew_point') | float) | round(1) }}
+      - name: Machine Room Condensation Margin Predicted
         default_entity_id: sensor.machine_room_condensation_margin_predicted
         unique_id: machine_room_condensation_margin_predicted
-      - <<: *pmargin
-        name: Master Bedroom Condensation Margin Predicted
+        <<: *pmargin
+      - name: Master Bedroom Condensation Margin Predicted
         default_entity_id: sensor.master_bedroom_condensation_margin_predicted
         unique_id: master_bedroom_condensation_margin_predicted
+        <<: *pmargin
 
   - binary_sensor:
       # On when condensation is likely now (margin < 3 C) or tonight
       # (predicted margin < 2 C). Attributes say which and how to fix it.
-      - &risk
-        name: Workshop Condensation Risk
+      - name: Workshop Condensation Risk
         default_entity_id: binary_sensor.workshop_condensation_risk
         unique_id: workshop_condensation_risk
-        device_class: moisture
-        icon: mdi:water-alert-outline
-        state: >-
-          {% set r = this.entity_id.split('.')[1].split('_condensation_risk')[0] %}
-          {{ states('sensor.' ~ r ~ '_condensation_margin') | float(99) < 3
-             or states('sensor.' ~ r ~ '_condensation_margin_predicted') | float(99) < 2 }}
-        attributes:
-          level: >-
+        <<: &risk
+          device_class: moisture
+          icon: mdi:water-alert-outline
+          state: >-
             {% set r = this.entity_id.split('.')[1].split('_condensation_risk')[0] %}
-            {% set m = states('sensor.' ~ r ~ '_condensation_margin') | float(99) %}
-            {% set p = states('sensor.' ~ r ~ '_condensation_margin_predicted') | float(99) %}
-            {{ 'Condensing now' if m < 1 else 'High now' if m < 3 else 'Likely tonight' if p < 2 else 'Low' }}
-          advice: >-
-            {% set r = this.entity_id.split('.')[1].split('_condensation_risk')[0] %}
-            {% set m = states('sensor.' ~ r ~ '_condensation_margin') | float(99) %}
-            {% set p = states('sensor.' ~ r ~ '_condensation_margin_predicted') | float(99) %}
-            {% set dp = states('sensor.' ~ r ~ '_dew_point') | float(0) %}
-            {% if m < 3 or p < 2 %}
-              Keep the room above {{ (dp + 3) | round(0) | int }}°C (dew point {{ dp }}°C + 3) or bring the humidity down
-            {% else %}
-              Fine: the room stays at least 2°C above the dew point ({{ dp }}°C)
-            {% endif %}
-      - <<: *risk
-        name: Machine Room Condensation Risk
+            {{ states('sensor.' ~ r ~ '_condensation_margin') | float(99) < 3
+               or states('sensor.' ~ r ~ '_condensation_margin_predicted') | float(99) < 2 }}
+          attributes:
+            level: >-
+              {% set r = this.entity_id.split('.')[1].split('_condensation_risk')[0] %}
+              {% set m = states('sensor.' ~ r ~ '_condensation_margin') | float(99) %}
+              {% set p = states('sensor.' ~ r ~ '_condensation_margin_predicted') | float(99) %}
+              {{ 'Condensing now' if m < 1 else 'High now' if m < 3 else 'Likely tonight' if p < 2 else 'Low' }}
+            advice: >-
+              {% set r = this.entity_id.split('.')[1].split('_condensation_risk')[0] %}
+              {% set m = states('sensor.' ~ r ~ '_condensation_margin') | float(99) %}
+              {% set p = states('sensor.' ~ r ~ '_condensation_margin_predicted') | float(99) %}
+              {% set dp = states('sensor.' ~ r ~ '_dew_point') | float(0) %}
+              {% if m < 3 or p < 2 %}
+                Keep the room above {{ (dp + 3) | round(0) | int }}°C (dew point {{ dp }}°C + 3) or bring the humidity down
+              {% else %}
+                Fine: the room stays at least 2°C above the dew point ({{ dp }}°C)
+              {% endif %}
+      - name: Machine Room Condensation Risk
         default_entity_id: binary_sensor.machine_room_condensation_risk
         unique_id: machine_room_condensation_risk
-      - <<: *risk
-        name: Master Bedroom Condensation Risk
+        <<: *risk
+      - name: Master Bedroom Condensation Risk
         default_entity_id: binary_sensor.master_bedroom_condensation_risk
         unique_id: master_bedroom_condensation_risk
+        <<: *risk
 
 # ---------------------------------------------------------------------------
 # Damp protection (18 Nov 2026): at 01:00 raise each room's heater to just

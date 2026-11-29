@@ -173,7 +173,7 @@ sections:
             - [sensor.patio_light_power, "Patio light"]
             - [sensor.sunroom_heater_power, "Sunroom Heater"]
             - [sensor.christmas_tree_lights_power, "Christmas Tree Lights"]
-            - [sensor.external_sockets_power, "Car Port Floodlight"]
+            - [sensor.car_port_floodlight_power, "Car Port Floodlight"]
         triggers_update:
           - sensor.shower_power
           - sensor.water_heater_power
@@ -211,7 +211,7 @@ sections:
           - sensor.patio_light_power
           - sensor.sunroom_heater_power
           - sensor.christmas_tree_lights_power
-          - sensor.external_sockets_power
+          - sensor.car_port_floodlight_power
 
   # ---------------------------------------------------------------------
   # Energy history (long-term statistics)

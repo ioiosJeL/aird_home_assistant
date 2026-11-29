@@ -35,106 +35,106 @@ template:
   #    one template.
   # ---------------------------------------------------------------------
   - sensor:
-      - &why
-        name: Dining Room Lights Why
+      - name: Dining Room Lights Why
         default_entity_id: sensor.dining_room_lights_why
         unique_id: dining_room_lights_why
-        icon: mdi:head-question-outline
-        state: &why_state >-
-          {%- set r = this.entity_id.split('.')[1][:-11] if this.entity_id is defined else '' -%}
-          {%- set la = states['input_text.' ~ r ~ '_last_action'] -%}
-          {%- set master = 'light.' ~ r ~ '_lights_master' -%}
-          {%- set lit = is_state(master, 'on') -%}
-          {%- set a = la.state if la else '' -%}
-          {%- set fmt = '%-I:%M%p' -%}
-          {%- set at = (la.last_changed | as_local).strftime(fmt) | lower if la else '' -%}
-          {%- set on_at = (states[master].last_changed | as_local).strftime(fmt) | lower if states[master] else at -%}
-          {%- set mins = states('input_number.' ~ r ~ '_motion_timeout') | int(0) -%}
-          {%- set ext = is_state('timer.' ~ r ~ '_motion_extended', 'active') -%}
-          {%- set auto = states('input_boolean.' ~ r ~ '_automatic_lights') != 'off' -%}
-          {%- set auto_active = is_state('input_boolean.' ~ r ~ '_auto_mode_active', 'on') -%}
-          {%- set override = is_state('input_boolean.' ~ r ~ '_manual_override', 'on') -%}
-          {%- set beds = {'master_bedroom': 'master', 'double_bedroom': 'double', 'single_bedroom': 'single'} -%}
-          {%- set bed = r in beds and is_state('input_boolean.status_bedtime_' ~ beds[r], 'on') -%}
-          {%- set lux = states('sensor.hms_' ~ r ~ '_illuminance') | int(-1) -%}
-          {%- set thr = states('input_number.' ~ r ~ '_lights_on_threshold') | int(0) -%}
-          {%- set off_note = 'Goes off after ' ~ (mins * 2 if ext else mins) ~ ' min with nobody here'
-                ~ (' (longer today, they went off on someone earlier)' if ext else '') if mins > 0 else '' -%}
-          {%- if not la -%}
-            No automatic lights in this room
-          {%- elif not auto -%}
-            Motion control is switched off here{{ ', lights stay as you set them' if lit }}
-          {%- elif override -%}
-            Paused since {{ at }}: changed outside HA (Hue app or similar). Back to automatic when a scene is picked or the lights are off for 30 min
-          {%- elif a == 'Automatic Mode: Dimming Before Off' -%}
-            Dimming before switching off, move to keep them on
-          {%- elif lit and a == 'Automatic Mode: Motion Returned' -%}
-            Back on at {{ at }}: you moved as they were dimming, so it'll wait longer now
-          {%- elif lit and auto_active -%}
-            On since {{ on_at }} because you came in. {{ off_note }}
-          {%- elif lit -%}
-            {{ (a[16:] ~ ' since ' ~ at) if a.startswith('Scene Selected:') else ('On since ' ~ on_at) }}, set by hand. Stays on until switched off
-          {%- elif bed -%}
-            Bedtime: motion won't switch the lights on until morning
-          {%- elif is_state('input_boolean.house_asleep', 'on') and r not in ['dining_room', 'kitchen', 'utility_room', 'front_porch'] -%}
-            House is shut down: motion here stays off until someone moves in the dining room, kitchen or utility room
-          {%- elif lux >= 0 and lux > thr -%}
-            Motion won't switch them on: it's bright enough ({{ lux }} lx, needs {{ thr }} or less)
-          {%- elif a == 'Automatic Mode: Lights Off' -%}
-            Off at {{ at }}: nobody here for a while. Motion switches them back on
-          {%- elif a in ['Manual Override: Lights Off', 'Scene Selected: Off'] -%}
-            Switched off at {{ at }}. Motion switches them back on
-          {%- else -%}
-            Off. Motion switches them on when it's dark enough
-          {%- endif -%}
-      - <<: *why
-        name: Living Room Lights Why
+        <<: &why
+          icon: mdi:head-question-outline
+          state: >-
+            {%- set r = this.entity_id.split('.')[1][:-11] if this.entity_id is defined else '' -%}
+            {%- set la = states['input_text.' ~ r ~ '_last_action'] -%}
+            {%- set master = 'light.' ~ r ~ '_lights_master' -%}
+            {%- set lit = is_state(master, 'on') -%}
+            {%- set a = la.state if la else '' -%}
+            {%- set fmt = '%-I:%M%p' -%}
+            {%- set at = (la.last_changed | as_local).strftime(fmt) | lower if la else '' -%}
+            {%- set on_at = (states[master].last_changed | as_local).strftime(fmt) | lower if states[master] else at -%}
+            {%- set mins = states('input_number.' ~ r ~ '_motion_timeout') | int(0) -%}
+            {%- set ext = is_state('timer.' ~ r ~ '_motion_extended', 'active') -%}
+            {%- set auto = states('input_boolean.' ~ r ~ '_automatic_lights') != 'off' -%}
+            {%- set auto_active = is_state('input_boolean.' ~ r ~ '_auto_mode_active', 'on') -%}
+            {%- set override = is_state('input_boolean.' ~ r ~ '_manual_override', 'on') -%}
+            {%- set beds = {'master_bedroom': 'master', 'double_bedroom': 'double', 'single_bedroom': 'single'} -%}
+            {%- set bed = r in beds and is_state('input_boolean.status_bedtime_' ~ beds[r], 'on') -%}
+            {%- set lux = states('sensor.hms_' ~ r ~ '_illuminance') | int(-1) -%}
+            {%- set thr = states('input_number.' ~ r ~ '_lights_on_threshold') | int(0) -%}
+            {%- set off_note = 'Goes off after ' ~ (mins * 2 if ext else mins) ~ ' min with nobody here'
+                  ~ (' (longer today, they went off on someone earlier)' if ext else '') if mins > 0 else '' -%}
+            {%- if not la -%}
+              No automatic lights in this room
+            {%- elif not auto -%}
+              Motion control is switched off here{{ ', lights stay as you set them' if lit }}
+            {%- elif override -%}
+              Paused since {{ at }}: changed outside HA (Hue app or similar). Back to automatic when a scene is picked or the lights are off for 30 min
+            {%- elif a == 'Automatic Mode: Dimming Before Off' -%}
+              Dimming before switching off, move to keep them on
+            {%- elif lit and a == 'Automatic Mode: Motion Returned' -%}
+              Back on at {{ at }}: you moved as they were dimming, so it'll wait longer now
+            {%- elif lit and auto_active -%}
+              On since {{ on_at }} because you came in. {{ off_note }}
+            {%- elif lit -%}
+              {{ (a[16:] ~ ' since ' ~ at) if a.startswith('Scene Selected:') else ('On since ' ~ on_at) }}, set by hand. Stays on until switched off
+            {%- elif bed -%}
+              Bedtime: motion won't switch the lights on until morning
+            {%- elif is_state('input_boolean.house_asleep', 'on') and r not in ['dining_room', 'kitchen', 'utility_room', 'front_porch'] -%}
+              House is shut down: motion here stays off until someone moves in the dining room, kitchen or utility room
+            {%- elif lux >= 0 and lux > thr -%}
+              Motion won't switch them on: it's bright enough ({{ lux }} lx, needs {{ thr }} or less)
+            {%- elif a == 'Automatic Mode: Lights Off' -%}
+              Off at {{ at }}: nobody here for a while. Motion switches them back on
+            {%- elif a in ['Manual Override: Lights Off', 'Scene Selected: Off'] -%}
+              Switched off at {{ at }}. Motion switches them back on
+            {%- else -%}
+              Off. Motion switches them on when it's dark enough
+            {%- endif -%}
+      - name: Living Room Lights Why
         default_entity_id: sensor.living_room_lights_why
         unique_id: living_room_lights_why
-      - <<: *why
-        name: Kitchen Lights Why
+        <<: *why
+      - name: Kitchen Lights Why
         default_entity_id: sensor.kitchen_lights_why
         unique_id: kitchen_lights_why
-      - <<: *why
-        name: Sunroom Lights Why
+        <<: *why
+      - name: Sunroom Lights Why
         default_entity_id: sensor.sunroom_lights_why
         unique_id: sunroom_lights_why
-      - <<: *why
-        name: Utility Room Lights Why
+        <<: *why
+      - name: Utility Room Lights Why
         default_entity_id: sensor.utility_room_lights_why
         unique_id: utility_room_lights_why
-      - <<: *why
-        name: Hall Lights Why
+        <<: *why
+      - name: Hall Lights Why
         default_entity_id: sensor.hall_lights_why
         unique_id: hall_lights_why
-      - <<: *why
-        name: Front Porch Lights Why
+        <<: *why
+      - name: Front Porch Lights Why
         default_entity_id: sensor.front_porch_lights_why
         unique_id: front_porch_lights_why
-      - <<: *why
-        name: Landing Lights Why
+        <<: *why
+      - name: Landing Lights Why
         default_entity_id: sensor.landing_lights_why
         unique_id: landing_lights_why
-      - <<: *why
-        name: Bathroom Lights Why
+        <<: *why
+      - name: Bathroom Lights Why
         default_entity_id: sensor.bathroom_lights_why
         unique_id: bathroom_lights_why
-      - <<: *why
-        name: Shower Room Lights Why
+        <<: *why
+      - name: Shower Room Lights Why
         default_entity_id: sensor.shower_room_lights_why
         unique_id: shower_room_lights_why
-      - <<: *why
-        name: Master Bedroom Lights Why
+        <<: *why
+      - name: Master Bedroom Lights Why
         default_entity_id: sensor.master_bedroom_lights_why
         unique_id: master_bedroom_lights_why
-      - <<: *why
-        name: Double Bedroom Lights Why
+        <<: *why
+      - name: Double Bedroom Lights Why
         default_entity_id: sensor.double_bedroom_lights_why
         unique_id: double_bedroom_lights_why
-      - <<: *why
-        name: Single Bedroom Lights Why
+        <<: *why
+      - name: Single Bedroom Lights Why
         default_entity_id: sensor.single_bedroom_lights_why
         unique_id: single_bedroom_lights_why
+        <<: *why
 
       # Lights that can't be reached right now (feeds the health counters)
       - name: Lights Unreachable

@@ -459,34 +459,22 @@ script:
               - delay:
                   seconds: 1
 
-      - choose:
-          - conditions: "{{ object_type == 'Person' }}"
-            sequence:
-              - choose:
-                  - conditions: "{{ states('input_select.mini_squares_presets') == 'Tartan' }}"
-                    sequence:
-                      - action: script.mini_squares_set_preset
-                        data:
-                          preset: "{{ states('input_select.mini_squares_presets') }}"
-                default:
-                  - action: input_select.select_option
-                    data:
-                      entity_id: input_select.mini_squares_presets
-                      option: "Tartan"
-
-          - conditions: "{{ object_type == 'Vehicle' }}"
-            sequence:
-              - choose:
-                  - conditions: "{{ states('input_select.mini_squares_presets') == 'Saltire' }}"
-                    sequence:
-                      - action: script.mini_squares_set_preset
-                        data:
-                          preset: "{{ states('input_select.mini_squares_presets') }}"
-                default:
-                  - action: input_select.select_option
-                    data:
-                      entity_id: input_select.mini_squares_presets
-                      option: "Saltire"
+      - variables:
+          preset: "{{ {'Person': 'Tartan', 'Vehicle': 'Saltire'}.get(object_type, '') }}"
+      # Selecting the preset fires "Mini Square Preset Change"; if it's
+      # already selected that wouldn't change state, so apply it directly
+      - if: "{{ preset != '' }}"
+        then:
+          - if: "{{ is_state('input_select.mini_squares_presets', preset) }}"
+            then:
+              - action: script.mini_squares_set_preset
+                data:
+                  preset: "{{ preset }}"
+            else:
+              - action: input_select.select_option
+                data:
+                  entity_id: input_select.mini_squares_presets
+                  option: "{{ preset }}"
 
   notify_mini_squares_cnc_status:
     alias: Use Mini Squares As CNC Status Notification
@@ -507,41 +495,29 @@ script:
                 data:
                   turn_on: false
 
-      - choose:
-          - conditions: "{{ message == 'Finished' }}"
-            sequence:
-              - choose:
-                  - conditions: "{{ states('input_select.mini_squares_presets') == 'Rain Drops' }}"
-                    sequence:
-                      - action: script.mini_squares_set_preset
-                        data:
-                          preset: "{{ states('input_select.mini_squares_presets') }}"
-                default:
-                  - action: input_select.select_option
-                    data:
-                      entity_id: input_select.mini_squares_presets
-                      option: "Rain Drops"
-
-          - conditions: "{{ message == 'Error' }}"
-            sequence:
-              - choose:
-                  - conditions: "{{ states('input_select.mini_squares_presets') == 'Radiation' }}"
-                    sequence:
-                      - action: script.mini_squares_set_preset
-                        data:
-                          preset: "{{ states('input_select.mini_squares_presets') }}"
-                default:
-                  - action: input_select.select_option
-                    data:
-                      entity_id: input_select.mini_squares_presets
-                      option: "Radiation"
+      - variables:
+          preset: "{{ {'Finished': 'Rain Drops', 'Error': 'Radiation'}.get(message, '') }}"
+      # Selecting the preset fires "Mini Square Preset Change"; if it's
+      # already selected that wouldn't change state, so apply it directly
+      - if: "{{ preset != '' }}"
+        then:
+          - if: "{{ is_state('input_select.mini_squares_presets', preset) }}"
+            then:
+              - action: script.mini_squares_set_preset
+                data:
+                  preset: "{{ preset }}"
+            else:
+              - action: input_select.select_option
+                data:
+                  entity_id: input_select.mini_squares_presets
+                  option: "{{ preset }}"
 
 automation:
   - alias: Mini Square Preset Change
     mode: single
     triggers:
-      trigger: state
-      entity_id: input_select.mini_squares_presets
+      - trigger: state
+        entity_id: input_select.mini_squares_presets
     actions:
       - action: script.mini_squares_set_preset
         data:
@@ -550,11 +526,11 @@ automation:
   - alias: Mini Square Notify Time-Out
     mode: single
     triggers:
-      trigger: state
-      entity_id: input_boolean.mini_squares_notify_active
-      to: "on"
-      for:
-        seconds: 30
+      - trigger: state
+        entity_id: input_boolean.mini_squares_notify_active
+        to: "on"
+        for:
+          seconds: 30
     actions:
       - action: input_boolean.turn_off
         data:
@@ -566,23 +542,23 @@ automation:
   - alias: Mini Square Sync On
     mode: single
     triggers:
-      trigger: state
-      entity_id: input_boolean.mini_square_sync
-      to: "on"
+      - trigger: state
+        entity_id: input_boolean.mini_square_sync
+        to: "on"
     conditions: "{{ states('input_boolean.mini_squares_notify_active') == 'off' }}"
     actions:
-      action: script.mini_squares_sync
-      data:
-        turn_on: true
+      - action: script.mini_squares_sync
+        data:
+          turn_on: true
 
   - alias: Mini Square Sync Off
     mode: single
     triggers:
-      trigger: state
-      entity_id: input_boolean.mini_square_sync
-      to: "off"
+      - trigger: state
+        entity_id: input_boolean.mini_square_sync
+        to: "off"
     conditions: "{{ states('input_boolean.mini_squares_notify_active') == 'off' }}"
     actions:
-      action: script.mini_squares_sync
-      data:
-        turn_on: false
+      - action: script.mini_squares_sync
+        data:
+          turn_on: false

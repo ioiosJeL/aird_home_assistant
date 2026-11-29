@@ -2,8 +2,9 @@ blueprint:
   name: Lights - Basic Motion On
   description: >-
     Turn a light on when motion is detected, if automatic lights are enabled
-    for that light and it isn't already on. No scene system, illuminance
-    check, or timers involved - for simple utility spaces.
+    for that light and it isn't already on. Optionally only when it's dark
+    enough (illuminance at or below a threshold). No scene system or timers
+    involved - for simple utility spaces and outside lights.
   domain: automation
   input:
     motion_sensor:
@@ -21,6 +22,18 @@ blueprint:
       selector:
         entity:
           domain: light
+    illuminance_sensor:
+      name: Illuminance Sensor (optional)
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+    threshold_number:
+      name: Lights-On Threshold, lx (input_number, optional)
+      default: ""
+      selector:
+        entity:
+          domain: input_number
 
 mode: single
 triggers:
@@ -31,11 +44,15 @@ triggers:
 variables:
   automatic_lights: !input automatic_lights_boolean
   light_target: !input light_target
+  illuminance_sensor: !input illuminance_sensor
+  threshold_number: !input threshold_number
 
 conditions:
   - condition: template
     value_template: >-
-      {{ (states(automatic_lights) == 'on') and (states(light_target) == 'off') }}
+      {{ (states(automatic_lights) == 'on') and (states(light_target) == 'off')
+         and (illuminance_sensor == '' or threshold_number == ''
+              or states(illuminance_sensor) | int(999) <= states(threshold_number) | int(0)) }}
 
 actions:
   - action: light.turn_on

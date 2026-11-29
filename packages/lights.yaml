@@ -51,46 +51,20 @@ script:
     alias: Utility Room Welcome Sequence
     mode: single
     sequence:
-      - action: light.turn_on
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
-      - action: light.turn_off
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
-      - action: light.turn_on
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
-      - action: light.turn_off
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
-      - action: light.turn_on
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
-      - action: light.turn_off
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
-      - action: light.turn_on
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
-      - action: light.turn_off
-        target:
-          entity_id: light.utility_room_ceiling_lights
-      - delay:
-          milliseconds: 500
+      # Four flashes, then leave the light on
+      - repeat:
+          count: 4
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.utility_room_ceiling_lights
+            - delay:
+                milliseconds: 500
+            - action: light.turn_off
+              target:
+                entity_id: light.utility_room_ceiling_lights
+            - delay:
+                milliseconds: 500
       - action: light.turn_on
         target:
           entity_id: light.utility_room_ceiling_lights
@@ -201,26 +175,18 @@ automation:
     description: ""
     variables:
       auto_bools: >
-        {{ states.input_boolean 
-        | select('search', '_automatic_lights') 
+        {{ states.input_boolean
+        | select('search', '_automatic_lights')
         | map(attribute='entity_id') | list }}
 
     triggers:
       - trigger: state
         entity_id: input_boolean.master_automatic_lights
+        to: ["on", "off"]
     actions:
-      - choose:
-          - conditions: "{{ is_state('input_boolean.master_automatic_lights', 'on') }}"
-            sequence:
-              - action: input_boolean.turn_on
-                target:
-                  entity_id: "{{ auto_bools }}"
-      - choose:
-          - conditions: "{{ is_state('input_boolean.master_automatic_lights', 'off') }}"
-            sequence:
-              - action: input_boolean.turn_off
-                target:
-                  entity_id: "{{ auto_bools }}"
+      - action: "input_boolean.turn_{{ trigger.to_state.state }}"
+        target:
+          entity_id: "{{ auto_bools }}"
 
   # Night Mode ending is "morning": restore auto lights that get switched
   # off overnight - the master bedroom by "Master Bedroom Auto Lights Off
@@ -253,33 +219,23 @@ automation:
                | select('search', '_manual_override$') | list }}
 
   - alias: Patio Lights Auto On
-    mode: single
-    description: ""
-    triggers:
-      - trigger: state
-        entity_id: binary_sensor.patio_motion
-        to: "on"
-    conditions: "{{ (states('input_boolean.patio_automatic_lights') == 'on')
-      and (states('sensor.homs_patio_illuminance') | int <= states('input_number.patio_lights_on_threshold') | int) }}"
-    actions:
-      - action: light.turn_on
-        data:
-          entity_id: light.patio_light
+    use_blueprint:
+      path: lights/basic_motion_light_on.yaml
+      input:
+        motion_sensor: binary_sensor.patio_motion
+        automatic_lights_boolean: input_boolean.patio_automatic_lights
+        light_target: light.patio_light
+        illuminance_sensor: sensor.homs_patio_illuminance
+        threshold_number: input_number.patio_lights_on_threshold
 
   - alias: Patio Lights Auto Off
-    mode: single
-    description: ""
-    triggers:
-      - trigger: state
-        entity_id: binary_sensor.patio_motion
-        to: "off"
-        for:
-          minutes: "{{ states('input_number.patio_motion_timeout') | int }}"
-    conditions: "{{ (states('input_boolean.patio_automatic_lights') == 'on') }}"
-    actions:
-      - action: light.turn_off
-        data:
-          entity_id: light.patio_light
+    use_blueprint:
+      path: lights/basic_motion_light_off.yaml
+      input:
+        motion_sensor: binary_sensor.patio_motion
+        motion_timeout_number: input_number.patio_motion_timeout
+        automatic_lights_boolean: input_boolean.patio_automatic_lights
+        light_target: light.patio_light
 
   - alias: Shed Counter Light Toggle
     description: ""
@@ -337,4 +293,4 @@ automation:
     actions:
       - action: switch.toggle
         data:
-          entity_id: switch.external_sockets
+          entity_id: switch.car_port_floodlight

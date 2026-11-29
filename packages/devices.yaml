@@ -50,16 +50,16 @@ automation:
           entity_id: timer.since_detected_object
         context: {}
     actions:
-      action: script.camera_detection_screen_popup
+      - action: script.camera_detection_screen_popup
 
   - alias: Update Screens On Camera Change
     mode: restart
     triggers:
-      trigger: state
-      entity_id: input_text.last_object_camera
-    condition: "{{ is_state('input_boolean.screens_popup_active', 'on') }}"
+      - trigger: state
+        entity_id: input_text.last_object_camera
+    conditions: "{{ is_state('input_boolean.screens_popup_active', 'on') }}"
     actions:
-      action: script.camera_detection_screen_update
+      - action: script.camera_detection_screen_update
 
   - alias: Change Screens Back From Outside Motion
     mode: single
@@ -70,19 +70,19 @@ automation:
           entity_id: timer.since_detected_object
         context: {}
     actions:
-      action: script.camera_detection_screen_return
+      - action: script.camera_detection_screen_return
 
   - alias: Bedroom Tablet Theme Change
     mode: single
     triggers:
-      trigger: state
-      entity_id: input_select.master_bedroom_screen_themes
+      - trigger: state
+        entity_id: input_select.master_bedroom_screen_themes
     actions:
-      action: browser_mod.set_theme
-      target:
-        device_id: "Master Bedroom Screen"
-      data:
-        theme: "{{ states('input_select.master_bedroom_screen_themes') }}"
+      - action: browser_mod.set_theme
+        target:
+          device_id: "Master Bedroom Screen"
+        data:
+          theme: "{{ states('input_select.master_bedroom_screen_themes') }}"
 
   - alias: Bedroom Tablet Power Cycle After Lockup
     mode: single
@@ -103,86 +103,60 @@ script:
     description: "Change screens on as many screens as configured"
     mode: single
     sequence:
-      - choose:
-          - conditions: "{{ states('input_boolean.master_bedroom_screen_camera_switching') == 'on' }}"
-            sequence:
-              - action: input_boolean.turn_on
-                target:
-                  entity_id: input_boolean.screens_popup_active
-              - action: browser_mod.popup
-                data:
-                  title: Camera Movement
-                  content:
-                    show_state: false
-                    show_name: false
-                    camera_view: live
-                    type: picture-entity
-                    entity: camera.{{ states('input_text.last_object_camera') }}_medium
-                    camera_image: camera.{{ states('input_text.last_object_camera') }}_medium
-                  size: wide
-                target:
-                  device_id: "Master Bedroom Screen"
-      - choose:
-          - conditions: "{{ states('input_boolean.garage_screen_camera_switching') == 'on' }}"
-            sequence:
-              - action: input_boolean.turn_on
-                target:
-                  entity_id: input_boolean.screens_popup_active
-              - action: browser_mod.popup
-                data:
-                  title: Camera Movement
-                  content:
-                    show_state: false
-                    show_name: false
-                    camera_view: live
-                    type: picture-entity
-                    entity: camera.{{ states('input_text.last_object_camera') }}_medium
-                    camera_image: camera.{{ states('input_text.last_object_camera') }}_medium
-                  size: wide
-                target:
-                  device_id: "Garage Screen"
+      - variables:
+          cam: "camera.{{ states('input_text.last_object_camera') }}_medium"
+          screens: &camera_screens
+            - device: Master Bedroom Screen
+              switching: input_boolean.master_bedroom_screen_camera_switching
+            - device: Garage Screen
+              switching: input_boolean.garage_screen_camera_switching
+      - repeat:
+          for_each: "{{ screens | selectattr('switching', 'is_state', 'on') | list }}"
+          sequence:
+            - action: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.screens_popup_active
+            - action: browser_mod.popup
+              data:
+                title: Camera Movement
+                content:
+                  show_state: false
+                  show_name: false
+                  camera_view: live
+                  type: picture-entity
+                  entity: "{{ cam }}"
+                  camera_image: "{{ cam }}"
+                size: wide
+              target:
+                device_id: "{{ repeat.item.device }}"
 
   camera_detection_screen_update:
     alias: Update Screens For Camera Activity
     description: "Update screen camera feed on as many screens as configured"
     mode: restart
     sequence:
-      - choose:
-          - conditions: "{{ states('input_boolean.screens_popup_active') == 'on' }}"
-            sequence:
-              - choose:
-                  - conditions: "{{ states('input_boolean.master_bedroom_screen_camera_switching') == 'on' }}"
-                    sequence:
-                      - action: browser_mod.popup
-                        data:
-                          title: More Camera Movement
-                          content:
-                            show_state: false
-                            show_name: false
-                            camera_view: live
-                            type: picture-entity
-                            entity: camera.{{ states('input_text.last_object_camera') }}_medium
-                            camera_image: camera.{{ states('input_text.last_object_camera') }}_medium
-                          size: wide
-                        target:
-                          device_id: "Master Bedroom Screen"
-
-              - choose:
-                  - conditions: "{{ states('input_boolean.garage_screen_camera_switching') == 'on' }}"
-                    sequence:
-                      - action: browser_mod.popup
-                        data:
-                          title: More Camera Movement
-                          content:
-                            show_state: false
-                            show_name: false
-                            camera_view: live
-                            type: picture-entity
-                            entity: camera.{{ states('input_text.last_object_camera') }}_medium
-                            camera_image: camera.{{ states('input_text.last_object_camera') }}_medium
-                          size: wide
-                        target:
-                          device_id: "Garage Screen"
+      - condition: state
+        entity_id: input_boolean.screens_popup_active
+        state: "on"
+      - variables:
+          cam: "camera.{{ states('input_text.last_object_camera') }}_medium"
+          screens: *camera_screens
+      - repeat:
+          for_each: "{{ screens | selectattr('switching', 'is_state', 'on') | list }}"
+          sequence:
+            - action: browser_mod.popup
+              data:
+                title: More Camera Movement
+                content:
+                  show_state: false
+                  show_name: false
+                  camera_view: live
+                  type: picture-entity
+                  entity: "{{ cam }}"
+                  camera_image: "{{ cam }}"
+                size: wide
+              target:
+                device_id: "{{ repeat.item.device }}"
 
   camera_detection_screen_return:
     alias: Return Screens From Camera Activity

@@ -180,25 +180,25 @@ script:
       # Single live snapshot for this event - every other copy of the frame
       # is a cheap local file copy, not another round-trip to the camera.
       - action: camera.snapshot
-        data_template:
+        data:
           entity_id: camera.{{ camera }}_medium
           filename: "/config/www/cctv/{{ type }}_{{ camera }}.jpg"
 
       - action: shell_command.cctv_copy_file
-        data_template:
+        data:
           source: "/config/www/cctv/{{ type }}_{{ camera }}.jpg"
           dest: "/config/www/cctv/{{ type }}_latest.jpg"
       - action: local_file.update_file_path
-        data_template:
+        data:
           entity_id: camera.latest_{{ type }}
           file_path: "/config/www/cctv/{{ type }}_latest.jpg"
 
       - action: shell_command.cctv_copy_file
-        data_template:
+        data:
           source: "/config/www/cctv/{{ type }}_{{ camera }}.jpg"
           dest: "/config/www/cctv/latest.jpg"
       - action: local_file.update_file_path
-        data_template:
+        data:
           entity_id: camera.latest_detection
           file_path: "/config/www/cctv/latest.jpg"
 
@@ -234,74 +234,28 @@ script:
               message: >-
                 {{ type | capitalize }} in {{ camera | replace('_', ' ') }}
 
-      - choose:
-          - conditions: "{{ type == 'person' }}"
-            sequence:
-              - action: input_text.set_value
-                data:
-                  entity_id: input_text.last_person_camera
-                  value: "{{ camera }}"
-              - action: counter.increment
-                target:
-                  entity_id: counter.detections_person_today
-              - action: timer.cancel
-                target:
-                  entity_id: timer.since_detected_person
-              - action: timer.start
-                data:
-                  entity_id: timer.since_detected_person
-                  duration: "{{ states('input_number.detected_person_timeout') | int }}"
-
-          - conditions: "{{ type == 'vehicle' }}"
-            sequence:
-              - action: input_text.set_value
-                data:
-                  entity_id: input_text.last_vehicle_camera
-                  value: "{{ camera }}"
-              - action: counter.increment
-                target:
-                  entity_id: counter.detections_vehicle_today
-              - action: timer.cancel
-                target:
-                  entity_id: timer.since_detected_vehicle
-              - action: timer.start
-                data:
-                  entity_id: timer.since_detected_vehicle
-                  duration: "{{ states('input_number.detected_vehicle_timeout') | int }}"
-
-          - conditions: "{{ type == 'animal' }}"
-            sequence:
-              - action: input_text.set_value
-                data:
-                  entity_id: input_text.last_animal_camera
-                  value: "{{ camera }}"
-              - action: counter.increment
-                target:
-                  entity_id: counter.detections_animal_today
-              - action: timer.cancel
-                target:
-                  entity_id: timer.since_detected_animal
-              - action: timer.start
-                data:
-                  entity_id: timer.since_detected_animal
-                  duration: "{{ states('input_number.detected_animal_timeout') | int }}"
-
-      # Perimeter security socket - only worth switching on after dark, and
-      # the state comparison here used to check for "Off" (capital O), which
-      # a switch entity never reports, so this never actually fired.
-      - if:
-          - condition: state
-            entity_id: binary_sensor.outside_is_dark
-            state: "on"
-          - condition: not
-            conditions:
-              - condition: state
-                entity_id: switch.external_sockets
-                state: "on"
+      # Per-type trail: last camera, today's count, "since detected" timer
+      - if: "{{ type in ['person', 'vehicle', 'animal'] }}"
         then:
-          - action: switch.turn_on
+          - action: input_text.set_value
+            target:
+              entity_id: "input_text.last_{{ type }}_camera"
             data:
-              entity_id: switch.external_sockets
+              value: "{{ camera }}"
+          - action: counter.increment
+            target:
+              entity_id: "counter.detections_{{ type }}_today"
+          - action: timer.cancel
+            target:
+              entity_id: "timer.since_detected_{{ type }}"
+          - action: timer.start
+            target:
+              entity_id: "timer.since_detected_{{ type }}"
+            data:
+              duration: "{{ states('input_number.detected_' ~ type ~ '_timeout') | int }}"
+
+      # Car port floodlight: packages/carport_floodlight.yaml (person and
+      # vehicle only, off again after 5 minutes without a detection).
 
       # Log it (with the Protect event id, for the recorded clip) on the
       # camera alert page - sensor.camera_alerts, camera_alerts.yaml.
@@ -441,7 +395,7 @@ script:
         example: "smoke"
     sequence:
       - action: camera.snapshot
-        data_template:
+        data:
           entity_id: camera.{{ camera }}_medium
           filename: "/config/www/cctv/safety_{{ camera }}.jpg"
 
@@ -506,97 +460,67 @@ automation:
     mode: queued
     triggers:
       - trigger: state
-        id: driveway
-        entity_id: binary_sensor.driveway_person_detected
+        entity_id:
+          - binary_sensor.driveway_person_detected
+          - binary_sensor.car_port_person_detected
+          - binary_sensor.patio_person_detected
         to: "on"
-      - trigger: state
-        id: car_port
-        entity_id: binary_sensor.car_port_person_detected
-        to: "on"
-      - trigger: state
-        id: patio
-        entity_id: binary_sensor.patio_person_detected
-        to: "on"
-    action:
+    actions:
       - action: script.camera_detection
         data:
-          camera: "{{ trigger.id }}"
+          camera: "{{ trigger.entity_id.split('.')[1] | replace('_person_detected', '') }}"
           type: "person"
 
   - alias: "Camera Detected Vehicle"
     mode: queued
     triggers:
       - trigger: state
-        id: driveway
-        entity_id: binary_sensor.driveway_vehicle_detected
+        entity_id:
+          - binary_sensor.driveway_vehicle_detected
+          - binary_sensor.car_port_vehicle_detected
+          - binary_sensor.patio_vehicle_detected
         to: "on"
-      - trigger: state
-        id: car_port
-        entity_id: binary_sensor.car_port_vehicle_detected
-        to: "on"
-      - trigger: state
-        id: patio
-        entity_id: binary_sensor.patio_vehicle_detected
-        to: "on"
-    action:
+    actions:
       - action: script.camera_detection
         data:
-          camera: "{{ trigger.id }}"
+          camera: "{{ trigger.entity_id.split('.')[1] | replace('_vehicle_detected', '') }}"
           type: "vehicle"
 
   - alias: "Camera Detected Animal"
     mode: queued
     triggers:
       - trigger: state
-        id: driveway
-        entity_id: binary_sensor.driveway_animal_detected
+        entity_id:
+          - binary_sensor.driveway_animal_detected
+          - binary_sensor.car_port_animal_detected
+          - binary_sensor.patio_animal_detected
         to: "on"
-      - trigger: state
-        id: car_port
-        entity_id: binary_sensor.car_port_animal_detected
-        to: "on"
-      - trigger: state
-        id: patio
-        entity_id: binary_sensor.patio_animal_detected
-        to: "on"
-    action:
+    actions:
       - action: script.camera_detection
         data:
-          camera: "{{ trigger.id }}"
+          camera: "{{ trigger.entity_id.split('.')[1] | replace('_animal_detected', '') }}"
           type: "animal"
 
   - alias: "Camera Safety Alarm Heard"
     mode: queued
     triggers:
       - trigger: state
-        id: driveway_smoke
-        entity_id: binary_sensor.driveway_smoke_alarm_detected
+        entity_id:
+          - binary_sensor.driveway_smoke_alarm_detected
+          - binary_sensor.car_port_smoke_alarm_detected
+          - binary_sensor.patio_smoke_alarm_detected
+          - binary_sensor.driveway_co_alarm_detected
+          - binary_sensor.car_port_co_alarm_detected
+          - binary_sensor.patio_co_alarm_detected
         to: "on"
-      - trigger: state
-        id: car_port_smoke
-        entity_id: binary_sensor.car_port_smoke_alarm_detected
-        to: "on"
-      - trigger: state
-        id: patio_smoke
-        entity_id: binary_sensor.patio_smoke_alarm_detected
-        to: "on"
-      - trigger: state
-        id: driveway_co
-        entity_id: binary_sensor.driveway_co_alarm_detected
-        to: "on"
-      - trigger: state
-        id: car_port_co
-        entity_id: binary_sensor.car_port_co_alarm_detected
-        to: "on"
-      - trigger: state
-        id: patio_co
-        entity_id: binary_sensor.patio_co_alarm_detected
-        to: "on"
-    action:
+    actions:
+      # binary_sensor.<camera>_<smoke|co>_alarm_detected
+      - variables:
+          parts: "{{ trigger.entity_id.split('.')[1] | regex_findall('^(.+)_(smoke|co)_alarm_detected$') | first }}"
       - action: script.camera_safety_alarm
         data:
-          camera: "{{ trigger.id | regex_replace('_(smoke|co)$', '') }}"
-          alarm_type: "{{ 'smoke' if trigger.id.endswith('_smoke') else 'co' }}"
+          camera: "{{ parts[0] }}"
+          alarm_type: "{{ parts[1] }}"
 
   # The other UniFi cameras (the boys, house view, greenhouse, and
   # driveway's g5_bullet_motion) don't have AI person/vehicle/animal
@@ -629,7 +553,7 @@ automation:
         id: g5_bullet
         entity_id: binary_sensor.g5_bullet_motion
         to: "on"
-    action:
+    actions:
       - action: input_text.set_value
         data:
           entity_id: input_text.last_motion_camera
@@ -646,11 +570,7 @@ automation:
       - trigger: state
         entity_id: binary_sensor.any_cctv_camera_offline
         to: "on"
-    condition:
-      - condition: state
-        entity_id: binary_sensor.any_cctv_camera_offline
-        state: "on"
-    action:
+    actions:
       - action: script.notify_dispatch
         data:
           event: camera_offline
@@ -666,7 +586,7 @@ automation:
         above: input_number.nvr_storage_alert_threshold
         for:
           minutes: 10
-    action:
+    actions:
       - action: script.notify_dispatch
         data:
           event: nvr_storage_low
@@ -679,7 +599,7 @@ automation:
     triggers:
       - trigger: time
         at: "00:00:00"
-    action:
+    actions:
       - action: counter.reset
         target:
           entity_id:

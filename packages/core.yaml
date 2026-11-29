@@ -138,17 +138,17 @@ script:
   core_log_message:
     sequence:
       - event: LOG_WRITE
-        event_data_template:
+        event_data:
           message: "{{ message }}"
 
   core_info_message:
     sequence:
       - event: LOG_WRITE
-        event_data_template:
+        event_data:
           message: "{{ message }}"
           channel: "info"
       - event: LOG_WRITE
-        event_data_template:
+        event_data:
           message: "INFO: {{ message }}"
 
   homewatch_pause:
@@ -228,71 +228,26 @@ script:
     alias: Reloading Core
     description: "Reload core config and all reloadable domains"
     sequence:
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Templates"
-      - action: template.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Groups"
-      - action: group.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Timers"
-      - action: timer.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Thermostats"
-      - action: generic_thermostat.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Persons"
-      - action: person.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Zones"
-      - action: zone.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Input Booleans"
-      - action: input_boolean.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Input Selects"
-      - action: input_select.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Input Texts"
-      - action: input_text.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Input Numbers"
-      - action: input_number.reload
-
-      - action: input_text.set_value
-        data:
-          entity_id: input_text.core_status_display
-          value: "Input Datetimes"
-      - action: input_datetime.reload
+      # Show each step on the status display, then reload it
+      - repeat:
+          for_each:
+            - {label: "Templates", action: template.reload}
+            - {label: "Groups", action: group.reload}
+            - {label: "Timers", action: timer.reload}
+            - {label: "Thermostats", action: generic_thermostat.reload}
+            - {label: "Persons", action: person.reload}
+            - {label: "Zones", action: zone.reload}
+            - {label: "Input Booleans", action: input_boolean.reload}
+            - {label: "Input Selects", action: input_select.reload}
+            - {label: "Input Texts", action: input_text.reload}
+            - {label: "Input Numbers", action: input_number.reload}
+            - {label: "Input Datetimes", action: input_datetime.reload}
+          sequence:
+            - action: input_text.set_value
+              data:
+                entity_id: input_text.core_status_display
+                value: "{{ repeat.item.label }}"
+            - action: "{{ repeat.item.action }}"
 
 automation:
   - alias: Refresh HA
@@ -303,11 +258,7 @@ automation:
         entity_id: input_boolean.service_refresh_ha
         from: "off"
         to: "on"
-    condition: []
     actions:
-      - action: input_boolean.turn_on
-        entity_id: input_boolean.service_refresh_ha
-
       - action: script.core_refresh_ha
 
       - action: input_boolean.turn_off
@@ -316,16 +267,12 @@ automation:
   - alias: Reload HA
     description: Reload The Core
     mode: single
-    trigger:
+    triggers:
       - trigger: state
         entity_id: input_boolean.service_reload_ha
         from: "off"
         to: "on"
-    condition: []
     actions:
-      - action: input_boolean.turn_on
-        entity_id: input_boolean.service_reload_ha
-
       - action: input_text.set_value
         data:
           entity_id: input_text.core_status_display
@@ -359,12 +306,11 @@ automation:
   - alias: Restart HA
     description: Restart Home Assistant
     mode: single
-    trigger:
+    triggers:
       - trigger: state
         entity_id: input_boolean.service_restart_ha
         from: "off"
         to: "on"
-    condition: []
     actions:
       - delay:
           seconds: 1
@@ -376,7 +322,7 @@ automation:
 
   - alias: "Enter Night Mode"
     mode: single
-    trigger:
+    triggers:
       - trigger: time
         at: "21:00:00"
     actions:
@@ -386,29 +332,24 @@ automation:
 
   - alias: "End Night Mode"
     mode: single
-    trigger:
+    triggers:
       - trigger: time
         at: "09:30:00"
     actions:
       - action: input_boolean.turn_off
         target:
-          entity_id: input_boolean.status_nighttime
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.status_bedtime_master
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.status_bedtime_double
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.status_bedtime_single
+          entity_id:
+            - input_boolean.status_nighttime
+            - input_boolean.status_bedtime_master
+            - input_boolean.status_bedtime_double
+            - input_boolean.status_bedtime_single
 
   - alias: Homewatch On
     mode: single
     triggers:
-      trigger: state
-      entity_id: person.john_lumley
-      from: "home"
+      - trigger: state
+        entity_id: person.john_lumley
+        from: "home"
     actions:
       - action: input_boolean.turn_on
         target:
@@ -417,9 +358,9 @@ automation:
   - alias: Homewatch Off
     mode: single
     triggers:
-      trigger: state
-      entity_id: person.john_lumley
-      to: "home"
+      - trigger: state
+        entity_id: person.john_lumley
+        to: "home"
     actions:
       - action: input_boolean.turn_off
         target:
@@ -428,8 +369,8 @@ automation:
   - alias: House Mode Change
     mode: single
     triggers:
-      trigger: state
-      entity_id: input_select.house_mode
+      - trigger: state
+        entity_id: input_select.house_mode
     actions:
       # Via the dispatcher so it follows the house_mode toggles (kitchen
       # speaker by default) and the speaker's quiet hours
@@ -441,18 +382,21 @@ automation:
   - alias: House Mode Set Away
     mode: single
     triggers:
-      trigger: state
-      entity_id: input_select.house_mode
-      to: "Away"
+      - trigger: state
+        entity_id: input_select.house_mode
+        to: "Away"
     actions:
-      - action: script.kitchen_scene_off
-      - action: script.sunroom_scene_off
-      - action: script.dining_room_scene_off
-      - action: script.living_room_scene_off
-      - action: script.master_bedroom_scene_off
-      - action: script.double_bedroom_scene_off
-      - action: script.hall_scene_off
-      - action: script.utility_room_scene_off
+      - action: script.turn_on
+        target:
+          entity_id:
+            - script.kitchen_scene_off
+            - script.sunroom_scene_off
+            - script.dining_room_scene_off
+            - script.living_room_scene_off
+            - script.master_bedroom_scene_off
+            - script.double_bedroom_scene_off
+            - script.hall_scene_off
+            - script.utility_room_scene_off
 
   - alias: Everyone Away Sets House Mode
     mode: single

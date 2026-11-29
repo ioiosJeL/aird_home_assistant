@@ -25,21 +25,11 @@ template:
       - default_entity_id: sensor.date_time_date
         name: "Date: String"
         state: >-
-          {% set day = now().strftime("%-d") %}
-          {%- if day | int(0) == 1 or day | int(0) == 21 or day | int(0) == 31 -%}
-            {{ day }}st
-          {%- elif day | int(0) == 2 or day | int(0) == 22 -%}
-            {{ day }}nd
-          {%- elif day | int(0) == 3 or day | int(0) == 23 -%}
-            {{ day }}rd
-          {%- else -%}
-            {{ day }}th
-          {%- endif %}
+          {% set d = now().day %}
+          {{ d }}{{ {1: 'st', 21: 'st', 31: 'st', 2: 'nd', 22: 'nd', 3: 'rd', 23: 'rd'}.get(d, 'th') }}
       - default_entity_id: sensor.date_time_month
         name: "Date: Month String"
-        state: >-
-          {% set month_full_name = now().strftime("%B") %}
-          {{ month_full_name }}
+        state: "{{ now().strftime('%B') }}"
       - default_entity_id: sensor.date_time_24h
         name: "Date: 24h Time"
         state: "{{ as_timestamp(states('sensor.date_time_iso')) | timestamp_custom('%H:%M') }}"

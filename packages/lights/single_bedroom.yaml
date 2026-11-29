@@ -169,21 +169,12 @@ automation:
   # bedtime so moving in bed doesn't bring the lights on. Auto-off still
   # works. Cleared by End Night Mode (core.yaml).
   - alias: Single Bedroom Bedtime After Quiet
-    mode: single
-    triggers:
-      - trigger: state
-        entity_id: binary_sensor.single_bedroom_motion
-        to: "off"
-        for:
-          minutes: "{{ states('input_number.single_bedroom_motion_timeout') | int }}"
-    conditions:
-      - condition: state
-        entity_id: input_boolean.status_nighttime
-        state: "on"
-    actions:
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.status_bedtime_single
+    use_blueprint:
+      path: lights/bedtime_after_quiet.yaml
+      input:
+        motion_sensor: binary_sensor.single_bedroom_motion
+        motion_timeout_number: input_number.single_bedroom_motion_timeout
+        bedtime_boolean: input_boolean.status_bedtime_single
 
   - alias: Single Bedroom Lights Manual Off Detection
     use_blueprint:

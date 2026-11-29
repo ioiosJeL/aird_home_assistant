@@ -106,7 +106,7 @@ template:
               'sensor.dining_room_triptych_power',
               'sensor.shower_room_lights_power',
               'sensor.patio_light_power',
-              'sensor.external_sockets_power',
+              'sensor.car_port_floodlight_power',
               'sensor.christmas_tree_lights_power']
              | map('states') | map('float', 0) | select('gt', 0) | sum | round(0) }}
 
@@ -240,78 +240,44 @@ sensor:
 
   # Energy by area: integrate each area's power, then reset daily below.
   # max_sub_interval keeps them ticking while a load holds steady.
-  - platform: integration
-    name: Electrical Shower Energy
+  - name: Electrical Shower Energy
     unique_id: electrical_shower_energy
     source: sensor.electrical_shower_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
-  - platform: integration
-    name: Electrical Hot Water Energy
+    <<: &energy_integration
+      platform: integration
+      unit_prefix: k
+      method: left
+      round: 3
+      max_sub_interval:
+        minutes: 5
+  - name: Electrical Hot Water Energy
     unique_id: electrical_hot_water_energy
     source: sensor.electrical_hot_water_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
-  - platform: integration
-    name: Electrical Workspace Energy
+    <<: *energy_integration
+  - name: Electrical Workspace Energy
     unique_id: electrical_workspace_energy
     source: sensor.electrical_workspace_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
-  - platform: integration
-    name: Electrical House Heating Energy
+    <<: *energy_integration
+  - name: Electrical House Heating Energy
     unique_id: electrical_house_heating_energy
     source: sensor.electrical_house_heating_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
-  - platform: integration
-    name: Electrical Kitchen Energy
+    <<: *energy_integration
+  - name: Electrical Kitchen Energy
     unique_id: electrical_kitchen_energy
     source: sensor.electrical_kitchen_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
-  - platform: integration
-    name: Electrical Utility Energy
+    <<: *energy_integration
+  - name: Electrical Utility Energy
     unique_id: electrical_utility_energy
     source: sensor.electrical_utility_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
-  - platform: integration
-    name: Electrical Lighting Energy
+    <<: *energy_integration
+  - name: Electrical Lighting Energy
     unique_id: electrical_lighting_energy
     source: sensor.electrical_lighting_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
-  - platform: integration
-    name: Electrical Unmeasured Energy
+    <<: *energy_integration
+  - name: Electrical Unmeasured Energy
     unique_id: electrical_unmeasured_energy
     source: sensor.electrical_unmeasured_power
-    unit_prefix: k
-    method: left
-    round: 3
-    max_sub_interval:
-      minutes: 5
+    <<: *energy_integration
 
 utility_meter:
   electrical_shower_energy_today:

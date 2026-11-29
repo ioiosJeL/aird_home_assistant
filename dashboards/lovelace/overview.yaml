@@ -958,6 +958,32 @@ sections:
         grid_options:
           columns: 6
           rows: auto
+      # Bluetooth at a glance: proxies listening, devices in range (Bermuda)
+      - type: custom:button-card
+        template: value_tile
+        entity: sensor.bermuda_global_active_proxy_count
+        name: "[[[ return `Bluetooth · ${states['sensor.bermuda_global_visible_device_count']?.state ?? '–'} nearby`; ]]]"
+        icon: mdi:bluetooth
+        tap_action:
+          action: navigate
+          navigation_path: /admin-pages/bluetooth
+        triggers_update:
+          - sensor.bermuda_global_total_proxy_count
+          - sensor.bermuda_global_visible_device_count
+        custom_fields:
+          value: |
+            [[[
+              const a = parseInt(entity?.state), t = parseInt(states['sensor.bermuda_global_total_proxy_count']?.state);
+              return isNaN(a) ? '—' : `${a}<span style="font-size:0.65em;font-weight:500;margin-left:1px">/${isNaN(t) ? '?' : t}</span>`;
+            ]]]
+        styles:
+          icon:
+            - color: |
+                [[[ const a = parseInt(entity?.state), t = parseInt(states['sensor.bermuda_global_total_proxy_count']?.state);
+                    return isNaN(a) ? 'var(--disabled-text-color)' : a === 0 ? 'var(--red-color)' : a < t ? 'var(--amber-color)' : 'var(--blue-color)'; ]]]
+        grid_options:
+          columns: 6
+          rows: auto
       # Hottest devices (Shelly relays, switches, NVR): ranked in the browser
       # over an explicit list instead of a server template scanning every
       # sensor. Alert threshold is 80°C (binary_sensor.device_overheating).
@@ -999,7 +1025,7 @@ sections:
             - [sensor.bathroom_heater_temperature_watchdog, "Bathroom Heater"]
             - [sensor.extension_lights_temperature_watchdog, "Extension Lights"]
             - [sensor.double_bedroom_heater_temperature_watchdog, "Double Bedroom Heater"]
-            - [sensor.external_sockets_temperature_watchdog, "Car Port Floodlight"]
+            - [sensor.car_port_floodlight_temperature_watchdog, "Car Port Floodlight"]
             - [sensor.dining_room_heater_temperature_watchdog, "Dining Room Heater"]
             - [sensor.front_porch_switch_switch_temperature_watchdog, "Front porch switch"]
             - [sensor.aird_nvr_cpu_temperature_watchdog, "NVR CPU"]
@@ -1031,7 +1057,7 @@ sections:
           - sensor.bathroom_heater_temperature_watchdog
           - sensor.extension_lights_temperature_watchdog
           - sensor.double_bedroom_heater_temperature_watchdog
-          - sensor.external_sockets_temperature_watchdog
+          - sensor.car_port_floodlight_temperature_watchdog
           - sensor.dining_room_heater_temperature_watchdog
           - sensor.front_porch_switch_switch_temperature_watchdog
           - sensor.aird_nvr_cpu_temperature_watchdog

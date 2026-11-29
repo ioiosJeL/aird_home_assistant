@@ -15,127 +15,75 @@ timer:
 input_number:
   boost_master_bedroom_minutes:
     name: Master Bedroom Boost Timer Minutes
-    min: 30
-    max: 180
-    mode: slider
-    step: 15
-    unit_of_measurement: min
-    icon: mdi:timer-outline
+    <<: &boost_minutes
+      min: 30
+      max: 180
+      mode: slider
+      step: 15
+      unit_of_measurement: min
+      icon: mdi:timer-outline
   boost_bathroom_minutes:
     name: Bathroom Boost Timer Minutes
-    min: 30
-    max: 180
-    mode: slider
-    step: 15
-    unit_of_measurement: min
-    icon: mdi:timer-outline
+    <<: *boost_minutes
   boost_sunroom_minutes:
     name: Sunroom Boost Timer Minutes
-    min: 30
-    max: 180
-    mode: slider
-    step: 15
-    unit_of_measurement: min
-    icon: mdi:timer-outline
+    <<: *boost_minutes
   boost_dining_room_minutes:
     name: Dining Room Boost Timer Minutes
-    min: 30
-    max: 180
-    mode: slider
-    step: 15
-    unit_of_measurement: min
-    icon: mdi:timer-outline
+    <<: *boost_minutes
   boost_shower_room_minutes:
     name: Shower Room Boost Timer Minutes
-    min: 30
-    max: 180
-    mode: slider
-    step: 15
-    unit_of_measurement: min
-    icon: mdi:timer-outline
+    <<: *boost_minutes
   boost_double_bedroom_minutes:
     name: Double Bedroom Boost Timer Minutes
-    min: 30
-    max: 180
-    mode: slider
-    step: 15
-    unit_of_measurement: min
-    icon: mdi:timer-outline
+    <<: *boost_minutes
 
   boost_master_bedroom_value:
     name: Master Bedroom Boost Value
-    min: 1
-    max: 10
-    mode: slider
-    step: 1
-    unit_of_measurement: "°C"
-    icon: mdi:thermometer-plus
+    <<: &boost_value
+      min: 1
+      max: 10
+      mode: slider
+      step: 1
+      unit_of_measurement: "°C"
+      icon: mdi:thermometer-plus
   boost_bathroom_value:
     name: Bathroom Boost Value
-    min: 1
-    max: 10
-    mode: slider
-    step: 1
-    unit_of_measurement: "°C"
-    icon: mdi:thermometer-plus
+    <<: *boost_value
   boost_sunroom_value:
     name: Sunroom Boost Value
-    min: 1
-    max: 10
-    mode: slider
-    step: 1
-    unit_of_measurement: "°C"
-    icon: mdi:thermometer-plus
+    <<: *boost_value
   boost_dining_room_value:
     name: Dining Room Boost Value
-    min: 1
-    max: 10
-    mode: slider
-    step: 1
-    unit_of_measurement: "°C"
-    icon: mdi:thermometer-plus
+    <<: *boost_value
   boost_shower_room_value:
     name: Shower Room Boost Value
-    min: 1
-    max: 10
-    mode: slider
-    step: 1
-    unit_of_measurement: "°C"
-    icon: mdi:thermometer-plus
+    <<: *boost_value
   boost_double_bedroom_value:
     name: Double Bedroom Boost Value
-    min: 1
-    max: 10
-    mode: slider
-    step: 1
-    unit_of_measurement: "°C"
-    icon: mdi:thermometer-plus
+    <<: *boost_value
 
 input_boolean:
   boost_master_bedroom:
     name: Master Bedroom Boost Timer Active
-    icon: mdi:timer
-    initial: false
+    <<: &boost_active
+      icon: mdi:timer
+      initial: false
   boost_bathroom:
     name: Bathroom Boost Timer Active
-    icon: mdi:timer
-    initial: false
+    <<: *boost_active
   boost_sunroom:
     name: Sunroom Boost Timer Active
-    icon: mdi:timer
-    initial: false
+    <<: *boost_active
   boost_dining_room:
     name: Dining Room Boost Timer Active
-    icon: mdi:timer
-    initial: false
+    <<: *boost_active
   boost_shower_room:
     name: Shower Room Boost Timer Active
-    icon: mdi:timer
-    initial: false
+    <<: *boost_active
   boost_double_bedroom:
     name: Double Bedroom Boost Timer Active
-    icon: mdi:timer
-    initial: false
+    <<: *boost_active
 
 automation:
   - alias: Boost Timer Expired Master Bedroom

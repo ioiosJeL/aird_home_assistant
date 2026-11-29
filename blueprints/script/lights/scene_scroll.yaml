@@ -1,0 +1,32 @@
+blueprint:
+  name: Lights - Scene Scroll
+  description: >-
+    Step a room's scene selector on by one (forwards at night, backwards by
+    day, wrapping round) and run the matching script.<room>_scene_<scene>.
+  domain: script
+  input:
+    scenes_select:
+      name: Scenes (input_select)
+      selector:
+        entity:
+          domain: input_select
+    room_prefix:
+      name: Room Prefix
+      description: e.g. "hall" for script.hall_scene_bright
+      selector:
+        text:
+
+mode: single
+variables:
+  scenes_select: !input scenes_select
+  room_prefix: !input room_prefix
+
+sequence:
+  - action: "input_select.select_{{ 'next' if is_state('input_boolean.status_nighttime', 'on') else 'previous' }}"
+    target:
+      entity_id: !input scenes_select
+    data:
+      cycle: true
+  - action: script.turn_on
+    target:
+      entity_id: "script.{{ room_prefix }}_scene_{{ states(scenes_select) | lower }}"

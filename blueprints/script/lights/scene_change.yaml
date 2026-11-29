@@ -1,0 +1,91 @@
+blueprint:
+  name: Lights - Scene Change
+  description: >-
+    Book-keeping a room's scene scripts run before setting the lights:
+    flag the scene change, remember the previous scene, log the action,
+    show the new scene in the room's selector, then hold the "changing"
+    flag for the scene's transition time so the manual override detection
+    ignores the lights moving.
+    Call with scene_name and scene_duration (seconds).
+  domain: script
+  input:
+    scenes_select:
+      name: Scenes (input_select)
+      selector:
+        entity:
+          domain: input_select
+    previous_scene_text:
+      name: Previous Scene (input_text)
+      selector:
+        entity:
+          domain: input_text
+    last_action_text:
+      name: Last Action (input_text)
+      selector:
+        entity:
+          domain: input_text
+    scene_changing_boolean:
+      name: Scene Changing (input_boolean)
+      selector:
+        entity:
+          domain: input_boolean
+    changing_timer:
+      name: Scene Changing Timer
+      selector:
+        entity:
+          domain: timer
+    mode:
+      name: Run Mode
+      description: restart lets a new scene cut a running transition short
+      default: single
+      selector:
+        select:
+          options: [single, restart]
+
+mode: !input mode
+fields:
+  scene_name:
+    description: "The title of the scene"
+    example: "Automatic"
+  scene_duration:
+    description: "The duration of scene change"
+    example: "5"
+
+variables:
+  scenes_select: !input scenes_select
+  changing_timer: !input changing_timer
+
+sequence:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: !input scene_changing_boolean
+
+  - action: input_text.set_value
+    target:
+      entity_id: !input previous_scene_text
+    data:
+      value: "{{ states(scenes_select) | string }}"
+
+  - action: input_text.set_value
+    target:
+      entity_id: !input last_action_text
+    data:
+      value: "Scene Selected: {{ scene_name }}"
+
+  - action: input_select.select_option
+    target:
+      entity_id: !input scenes_select
+    data:
+      option: "{{ scene_name }}"
+
+  - action: timer.start
+    target:
+      entity_id: !input changing_timer
+    data:
+      duration: "{{ scene_duration | int(0) }}"
+
+  - wait_template: "{{ is_state(changing_timer, 'idle') }}"
+
+  - action: input_boolean.turn_off
+    target:
+      entity_id: !input scene_changing_boolean
