@@ -48,12 +48,16 @@ automation:
             entity_id: switch.car_port_floodlight
             state: "off"
         then:
-          - action: switch.turn_on
-            target:
-              entity_id: switch.car_port_floodlight
+          # Claim it first, and don't let a slow Shelly abort the run: a
+          # timed-out turn_on often still lands seconds later, and without
+          # the flag the light was then never switched off (29 Nov 2026).
           - action: input_boolean.turn_on
             target:
               entity_id: input_boolean.carport_floodlight_auto
+          - action: switch.turn_on
+            continue_on_error: true
+            target:
+              entity_id: switch.car_port_floodlight
           - action: logbook.log
             data:
               name: Car Port Floodlight
