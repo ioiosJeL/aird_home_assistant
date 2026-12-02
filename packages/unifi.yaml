@@ -182,25 +182,25 @@ script:
       - action: camera.snapshot
         data:
           entity_id: camera.{{ camera }}_medium
-          filename: "/config/www/cctv/{{ type }}_{{ camera }}.jpg"
+          filename: "/config/cctv/{{ type }}_{{ camera }}.jpg"
 
       - action: shell_command.cctv_copy_file
         data:
-          source: "/config/www/cctv/{{ type }}_{{ camera }}.jpg"
-          dest: "/config/www/cctv/{{ type }}_latest.jpg"
+          source: "/config/cctv/{{ type }}_{{ camera }}.jpg"
+          dest: "/config/cctv/{{ type }}_latest.jpg"
       - action: local_file.update_file_path
         data:
           entity_id: camera.latest_{{ type }}
-          file_path: "/config/www/cctv/{{ type }}_latest.jpg"
+          file_path: "/config/cctv/{{ type }}_latest.jpg"
 
       - action: shell_command.cctv_copy_file
         data:
-          source: "/config/www/cctv/{{ type }}_{{ camera }}.jpg"
-          dest: "/config/www/cctv/latest.jpg"
+          source: "/config/cctv/{{ type }}_{{ camera }}.jpg"
+          dest: "/config/cctv/latest.jpg"
       - action: local_file.update_file_path
         data:
           entity_id: camera.latest_detection
-          file_path: "/config/www/cctv/latest.jpg"
+          file_path: "/config/cctv/latest.jpg"
 
       - if:
           - condition: state
@@ -332,7 +332,7 @@ script:
                         Your message needs to be short to fit in a text message. Don't
                         describe stationary objects or buildings but desscribe any people, vehicles or animals.
                       attachments:
-                        - media_content_id: "/config/www/cctv/{{ type }}_latest.jpg"
+                        - media_content_id: "/config/cctv/{{ type }}_latest.jpg"
                           media_content_type: image/jpeg
                     response_variable: generated_content
 
@@ -397,7 +397,7 @@ script:
       - action: camera.snapshot
         data:
           entity_id: camera.{{ camera }}_medium
-          filename: "/config/www/cctv/safety_{{ camera }}.jpg"
+          filename: "/config/cctv/safety_{{ camera }}.jpg"
 
       - if:
           - condition: state

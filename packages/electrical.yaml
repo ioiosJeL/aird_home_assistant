@@ -110,11 +110,19 @@ template:
               'sensor.christmas_tree_lights_power']
              | map('states') | map('float', 0) | select('gt', 0) | sum | round(0) }}
 
-      # --- Biggest loads ------------------------------------------------------
-      # Every metered device drawing 2 W or more, ranked here so the
-      # Electrical dashboard doesn't rescan every state in the browser.
-      # Aggregates and sub-board meters are skipped: they'd double count the
-      # devices below them. Excluded from the recorder (changes constantly).
+  # --- Biggest loads ----------------------------------------------------------
+  # Every metered device drawing 2 W or more, ranked here so the
+  # Electrical dashboard doesn't rescan every state in the browser.
+  # Aggregates and sub-board meters are skipped: they'd double count the
+  # devices below them. Excluded from the recorder (changes constantly).
+  # Refreshed every 10 s: as a plain template it listened to every sensor,
+  # its own included, and HA kept logging "Template loop detected".
+  - triggers:
+      - trigger: time_pattern
+        seconds: "/10"
+      - trigger: homeassistant
+        event: start
+    sensor:
       - name: Electrical Biggest Loads
         unique_id: electrical_biggest_loads
         icon: mdi:sort-descending

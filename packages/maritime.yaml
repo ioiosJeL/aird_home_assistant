@@ -15,9 +15,11 @@ homeassistant:
 
 rest:
   # ---------------------------------------------------------------- Sea state
-  # Location from the home zone (kept out of the repo)
+  # Location from the home zone (kept out of the repo). The zone can be
+  # missing while HA starts; then the URL is left blank rather than failing
+  # the whole rest: setup, and maritime_refresh_on_start fills it in.
   - resource_template: >-
-      https://marine-api.open-meteo.com/v1/marine?latitude={{ state_attr('zone.home', 'latitude') | round(4) }}&longitude={{ state_attr('zone.home', 'longitude') | round(4) }}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction&cell_selection=sea&timezone=auto
+      https://marine-api.open-meteo.com/v1/marine?latitude={{ state_attr('zone.home', 'latitude') | round(4, default='') }}&longitude={{ state_attr('zone.home', 'longitude') | round(4, default='') }}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction&cell_selection=sea&timezone=auto
     scan_interval: 900
     timeout: 20
     sensor:
@@ -70,7 +72,7 @@ rest:
 
   # ------------------------------------------------------------- Marine wind
   - resource_template: >-
-      https://api.open-meteo.com/v1/forecast?latitude={{ state_attr('zone.home', 'latitude') | round(4) }}&longitude={{ state_attr('zone.home', 'longitude') | round(4) }}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility,pressure_msl,weather_code&hourly=wind_speed_10m,wind_gusts_10m&wind_speed_unit=kn&forecast_hours=24&timezone=auto
+      https://api.open-meteo.com/v1/forecast?latitude={{ state_attr('zone.home', 'latitude') | round(4, default='') }}&longitude={{ state_attr('zone.home', 'longitude') | round(4, default='') }}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m,visibility,pressure_msl,weather_code&hourly=wind_speed_10m,wind_gusts_10m&wind_speed_unit=kn&forecast_hours=24&timezone=auto
     scan_interval: 900
     timeout: 20
     sensor:
@@ -199,3 +201,21 @@ template:
           description: >-
             {% set f = this.state | int(0) %}
             {{ ['Calm','Light air','Light breeze','Gentle breeze','Moderate breeze','Fresh breeze','Strong breeze','Near gale','Gale','Severe gale','Storm','Violent storm','Hurricane'][f] }}
+
+automation:
+  # The rest: URLs above render before zone.home exists on a cold start, so
+  # their first fetch fails. Fetch again once everything has loaded rather
+  # than waiting 15 minutes for the next scan.
+  - id: maritime_refresh_on_start
+    alias: "Maritime Refresh On Start"
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - delay: "00:00:30"
+      - action: homeassistant.update_entity
+        target:
+          entity_id:
+            - sensor.sea_wave_height
+            - sensor.marine_wind_speed

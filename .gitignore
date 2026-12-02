@@ -40,6 +40,7 @@ custom/zones.yaml
 # Private / local-only (repo is public):
 # camera snapshots of the property and people
 www/cctv/
+/cctv/
 # plain-text OTA/AP passwords
 esphome/archive/camtest.yaml
 # Claude Code session data and local dashboard backups

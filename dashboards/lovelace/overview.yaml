@@ -726,6 +726,7 @@ sections:
           navigation_path: cctv
         triggers_update:
           - input_text.last_object_camera
+          - camera.latest_detection
           - sensor.perimeter_activity_today
           - sensor.date_time_24h
         custom_fields:
@@ -736,7 +737,10 @@ sections:
               const cam = (e?.state || '').replace(/_/g, ' ');
               const m = Math.max(0, Math.round((Date.now() - v) / 60000));
               const ago = m < 1 ? 'just now' : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.floor(m / 60)}h ago` : `${Math.floor(m / 1440)}d ago`;
-              return `<img src="/local/cctv/latest.jpg?v=${v}" loading="lazy" onerror="this.style.display='none'">` +
+              // Through the camera proxy (needs a login), not /local/: the
+              // snapshots live outside www so they aren't public.
+              const pic = states['camera.latest_detection']?.attributes?.entity_picture;
+              return (pic ? `<img src="${pic}&v=${v}" loading="lazy" onerror="this.style.display='none'">` : '') +
                 `<div class="cap"><ha-icon icon="mdi:cctv"></ha-icon>Last detection · ${cam} · ${ago}</div>`;
             ]]]
         styles:

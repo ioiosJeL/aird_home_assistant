@@ -13,6 +13,8 @@ homeassistant:
     - type: homeassistant
   allowlist_external_dirs:
     - "/config/cache"
+    # CCTV snapshots: kept out of www so they are not served without a login.
+    - "/config/cctv"
   customize: !include custom/custom.yaml
   customize_glob: !include custom/custom_global.yaml
   packages: !include_dir_named packages/
