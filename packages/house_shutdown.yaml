@@ -138,6 +138,12 @@ automation:
       - condition: state
         entity_id: input_boolean.house_asleep
         state: "on"
+      # Dining room motion 02:00-06:00 is ignored (false triggers overnight,
+      # matching quiet hours on its auto-on in lights/dining_room.yaml)
+      - condition: template
+        value_template: >-
+          {{ not (trigger.entity_id == 'binary_sensor.dining_room_motion'
+                  and '02:00' <= now().strftime('%H:%M') < '06:00') }}
     actions:
       - action: input_boolean.turn_off
         target:

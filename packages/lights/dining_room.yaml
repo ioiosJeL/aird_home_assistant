@@ -164,6 +164,10 @@ automation:
       input:
         # After House Shutdown, motion here wakes the house
         wakes_house: true
+        # The sensor false-triggers in the small hours (lights on at 04:09 and
+        # 04:59 on 3 Dec 2026 with nobody about): never switch on 02:00-06:00
+        quiet_start: "02:00"
+        quiet_end: "06:00"
         previous_scene_text: input_text.dining_room_previous_scene
         room_prefix: dining_room
         extend_timer: timer.dining_room_motion_extended

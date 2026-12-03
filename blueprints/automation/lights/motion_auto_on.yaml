@@ -155,6 +155,20 @@ blueprint:
       default: false
       selector:
         boolean: {}
+    quiet_start:
+      name: Quiet hours start (optional, HH:MM)
+      description: >-
+        Between quiet_start and quiet_end this room's motion never switches
+        the lights on (e.g. a sensor that false-triggers overnight). Leave
+        both empty to disable.
+      default: ""
+      selector:
+        text: {}
+    quiet_end:
+      name: Quiet hours end (optional, HH:MM)
+      default: ""
+      selector:
+        text: {}
     late_night_lights:
       name: Late-night dim lights (optional)
       description: >-
@@ -206,6 +220,15 @@ variables:
   house_asleep_boolean: !input house_asleep_boolean
   wakes_house: !input wakes_house
   manual_override_boolean: !input manual_override_boolean
+  quiet_start: !input quiet_start
+  quiet_end: !input quiet_end
+  # True inside the quiet window (handles windows that cross midnight)
+  in_quiet_hours: >-
+    {% if quiet_start != '' and quiet_end != '' %}
+      {% set t = now().strftime('%H:%M') %}
+      {{ (quiet_start <= t < quiet_end) if quiet_start < quiet_end
+         else (t >= quiet_start or t < quiet_end) }}
+    {% else %}false{% endif %}
   late_night_lights: !input late_night_lights
   late_night_brightness: !input late_night_brightness
   late_night_change_script: !input late_night_change_script
@@ -243,6 +266,7 @@ conditions:
   - condition: template
     value_template: >-
       {{ (states(automatic_lights) == 'on')
+         and not in_quiet_hours
          and (states(scenes_select) == 'Off')
          and (bedtime_boolean == '' or states(bedtime_boolean) == 'off')
          and (wakes_house or house_asleep_boolean == ''
