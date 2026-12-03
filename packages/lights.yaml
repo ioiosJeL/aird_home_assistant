@@ -139,9 +139,15 @@ automation:
                 - condition: template
                   value_template: >-
                     {# hold: skip while the TV is on / a shower or bath is running #}
+                    {# The light must also have been on for the whole timeout: a light
+                       switched on by hand just before this check, before the motion
+                       sensor has seen anyone, was being turned off seconds later
+                       (utility room, 3 Dec 2026 07:44:53 -> 07:45:00). #}
                     {% set hold = repeat.item.hold | default('') %}
                     {{ is_state(repeat.item.light, 'on')
                        and (as_timestamp(now()) - as_timestamp(states[repeat.item.motion].last_changed))
+                           > repeat.item.timeout_seconds
+                       and (as_timestamp(now()) - as_timestamp(states[repeat.item.light].last_changed))
                            > repeat.item.timeout_seconds
                        and (hold == '' or states(hold) in ['off', 'unavailable', 'unknown']) }}
               then:
