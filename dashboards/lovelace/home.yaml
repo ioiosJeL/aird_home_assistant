@@ -225,7 +225,17 @@ cards:
                     icon: mdi:account-group
                     variables:
                       color: var(--blue-color)
-          - type: custom:button-card
+          # Everyone except the kitchen screen: the login says who pressed it
+          - &weird_button
+            type: custom:button-card
+            visibility:
+              - condition: user
+                users:
+                  - <user-id>  # John
+                  - <user-id>  # Elizabeth
+                  - <user-id>  # iPad Interface
+                  - <user-id>  # TVs
+                  - <user-id>  # Claude
             entity: script.report_something_odd
             name: That was weird
             label: Tap if the house just did something odd
@@ -259,6 +269,29 @@ cards:
                 - line-height: 1.25
                 - color: var(--secondary-text-color)
 
+          # Kitchen screen (shared "Touchscreens" login): ask who's reporting
+          - <<: *weird_button
+            visibility:
+              - condition: user
+                users:
+                  - <user-id>  # Touchscreens (Kitchen Screen)
+            tap_action:
+              action: fire-dom-event
+              browser_mod:
+                service: browser_mod.popup
+                data:
+                  title: That was weird
+                  content: Who's reporting? It tells John and saves what every room was doing right now.
+                  left_button: John
+                  left_button_action:
+                    service: script.report_something_odd
+                    data:
+                      reporter: John
+                  right_button: Elizabeth
+                  right_button_action:
+                    service: script.report_something_odd
+                    data:
+                      reporter: Elizabeth
       # Living room warming up (fire lit): only shown in the cold months while
       # the temperature is climbing - see packages/living_room_fire.yaml
       - type: custom:stack-in-card

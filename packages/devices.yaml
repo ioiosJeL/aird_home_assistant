@@ -17,8 +17,8 @@ input_boolean:
     name: Screen Pop-Up Is Active
     icon: mdi:monitor-arrow-down
 
-  master_bedroom_screen_camera_switching:
-    name: Master Bedroom Screen Subscribe To Camera Detection Switching
+  kitchen_screen_camera_switching:
+    name: Kitchen Screen Subscribe To Camera Detection Switching
     icon: mdi:monitor-shimmer
 
   garage_screen_camera_switching:
@@ -26,9 +26,9 @@ input_boolean:
     icon: mdi:monitor-shimmer
 
 input_select:
-  master_bedroom_screen_themes:
+  kitchen_screen_themes:
     <<: *screen_theme_options
-    name: Master Bedroom Screen Theme List
+    name: Kitchen Screen Theme List
 
 automation:
   - alias: Reboot Screens After Restart
@@ -72,23 +72,23 @@ automation:
     actions:
       - action: script.camera_detection_screen_return
 
-  - alias: Bedroom Tablet Theme Change
+  - alias: Kitchen Screen Theme Change
     mode: single
     triggers:
       - trigger: state
-        entity_id: input_select.master_bedroom_screen_themes
+        entity_id: input_select.kitchen_screen_themes
     actions:
       - action: browser_mod.set_theme
         target:
-          device_id: "Master Bedroom Screen"
+          device_id: <kitchen-screen-device-id>  # Kitchen Screen (browser_mod)
         data:
-          theme: "{{ states('input_select.master_bedroom_screen_themes') }}"
+          theme: "{{ states('input_select.kitchen_screen_themes') }}"
 
-  - alias: Bedroom Tablet Power Cycle After Lockup
+  - alias: Kitchen Screen Power Cycle After Lockup
     mode: single
     triggers:
       - trigger: state
-        entity_id: binary_sensor.master_bedroom_screen
+        entity_id: binary_sensor.kitchen_screen
         to: "unavailable"
         for:
           seconds: 600
@@ -106,8 +106,8 @@ script:
       - variables:
           cam: "camera.{{ states('input_text.last_object_camera') }}_medium"
           screens: &camera_screens
-            - device: Master Bedroom Screen
-              switching: input_boolean.master_bedroom_screen_camera_switching
+            - device: <kitchen-screen-device-id>  # Kitchen Screen (browser_mod)
+              switching: input_boolean.kitchen_screen_camera_switching
             - device: Garage Screen
               switching: input_boolean.garage_screen_camera_switching
       - repeat:
@@ -168,7 +168,7 @@ script:
             sequence:
               - action: browser_mod.close_popup
                 target:
-                  device_id: "Master Bedroom Screen"
+                  device_id: <kitchen-screen-device-id>  # Kitchen Screen (browser_mod)
               - action: browser_mod.close_popup
                 target:
                   device_id: "Garage Screen"

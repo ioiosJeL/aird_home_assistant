@@ -173,8 +173,7 @@ template:
                             'who': trigger.event.data.who | default('someone'),
                             'note': trigger.event.data.note | default(''),
                             'recent': trigger.event.data.recent | default([]),
-                            'rooms': trigger.event.data.rooms | default([]),
-                            'wifi': trigger.event.data.wifi | default([])} %}
+                            'rooms': trigger.event.data.rooms | default([])} %}
             {{ ([entry] + (this.attributes.log | default([])))[:20] }}
             {% endif %}
 
@@ -270,68 +269,27 @@ script:
       note:
         description: Optional note (what seemed wrong)
         example: Kitchen lights went off while I was cooking
+      reporter:
+        description: >-
+          Who is reporting (first name). Set by the Kitchen Screen's "who's
+          reporting?" pop-up, since that screen's login is shared.
+        example: Elizabeth
     sequence:
       - variables:
           # The caller's login is in the run's `context` variable (this.context
           # is the script entity's own state context and has no user_id, so
           # every report used to say "Someone").
           uid: "{{ context.user_id if context is defined and context.user_id else '' }}"
-          # Shared logins (wall panels), by HA user id -> the panel's IP, so its
-          # UniFi tracker (and so its access point) can be looked up at press time.
-          panel_ips:
-            "<panel-user-id>": 192.168.x.x  # Touchscreens
-          # Each person's phone and which access point it's on right now.
-          # John: iOS reports the BSSID, which is the AP's MAC + 1..3.
-          # Elizabeth: UniFi's tracker for her S24 gives ap_mac directly.
-          aps:
-            "xx:xx:xx:xx:xx:xx": Workshop
-            "xx:xx:xx:xx:xx:xx": Front Porch
-            "xx:xx:xx:xx:xx:xx": Back Door
-            "xx:xx:xx:xx:xx:xx": Back Porch
-            "xx:xx:xx:xx:xx:xx": Driveway
-            "xx:xx:xx:xx:xx:xx": Patio
-          wifi: >-
-            {% macro ap_name(mac) -%}
-              {%- set ns = namespace(n='') -%}
-              {%- set m = (mac | string | lower | replace(':', '')) -%}
-              {%- if m | length == 12 and m is match('^[0-9a-f]+$') -%}
-                {%- for k, v in aps.items() -%}
-                  {%- set d = (m | int(0, 16)) - (k | replace(':', '') | int(0, 16)) -%}
-                  {%- if 0 <= d <= 7 -%}{%- set ns.n = v -%}{%- endif -%}
-                {%- endfor -%}
-              {%- endif -%}
-              {{- ns.n -}}
-            {%- endmacro %}
-            {{ [
-                 {'name': 'John', 'person': 'person.john_lumley',
-                  'ap': ap_name(states('sensor.johns_iphone_bssid'))},
-                 {'name': 'Elizabeth', 'person': 'person.elizabeth_munsie',
-                  'ap': ap_name(state_attr('device_tracker.elizabeth_s_s24', 'ap_mac'))
-                        if is_state('device_tracker.elizabeth_s_s24', 'home') else ''}
-               ] }}
           who: >-
             {% set p = states.person | selectattr('attributes.user_id', 'eq', uid) | list if uid else [] %}
-            {% if p %}
+            {% if reporter | default('') %}
+              {{ reporter }}
+            {% elif p %}
               {{ p[0].name.split(' ')[0] }}
             {% else %}
-              {# Shared panel login (or unknown): narrow it down #}
-              {% set home = wifi | selectattr('person', 'is_state', 'home') | list %}
-              {% if home | count == 1 %}
-                {{ home[0].name }} (only one home)
-              {% elif home | count == 0 %}
-                Someone
-              {% else %}
-                {% set ip = panel_ips.get(uid, '') %}
-                {% set t = states.device_tracker | selectattr('attributes.ip', 'defined')
-                           | selectattr('attributes.ip', 'eq', ip) | list if ip else [] %}
-                {% set panel_ap = aps.get(t[0].attributes.ap_mac | default('') | lower, '') if t else '' %}
-                {% set near = home | selectattr('ap', 'eq', panel_ap) | list if panel_ap else [] %}
-                {% if near | count == 1 %}
-                  {{ near[0].name }} (phone on the {{ panel_ap }} Wi-Fi, same as the panel)
-                {% else %}
-                  {{ home | map(attribute='name') | join(' or ') }}
-                {% endif %}
-              {% endif %}
+              {# Shared panel login (or unknown): name them if only one is home #}
+              {% set home = states.person | selectattr('state', 'eq', 'home') | list %}
+              {{ home[0].name.split(' ')[0] ~ ' (only one home)' if home | count == 1 else 'Someone' }}
             {% endif %}
           room_ids: >-
             {{ ['dining_room', 'living_room', 'kitchen', 'sunroom', 'utility_room', 'hall', 'front_porch',
@@ -363,7 +321,6 @@ script:
           note: "{{ note | default('') }}"
           recent: "{{ recent }}"
           rooms: "{{ rooms }}"
-          wifi: "{{ wifi }}"
       - action: logbook.log
         data:
           name: "{{ who }}"

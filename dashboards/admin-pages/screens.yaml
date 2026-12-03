@@ -13,8 +13,8 @@ cards:
   - type: entities
     entities:
       - type: custom:multiple-entity-row
-        name: Bedroom Tablet
-        entity: binary_sensor.master_bedroom_screen
+        name: Kitchen Screen
+        entity: binary_sensor.kitchen_screen
         show_state: false
         secondary_info: last-changed
         entities:
@@ -37,7 +37,7 @@ cards:
               action: call-service
               service: browser_mod.refresh
               service_data:
-                browser_id: Master Bedroom Screen
+                device_id: <kitchen-screen-device-id>  # Kitchen Screen (browser_mod)
           - icon: mdi:power
             tap_action:
               action: call-service
@@ -46,33 +46,33 @@ cards:
                 entity_id: button.kitchen_kiosk_restart_browser
       - type: custom:multiple-entity-row
         name: Theme
-        entity: input_select.master_bedroom_screen_themes
+        entity: input_select.kitchen_screen_themes
         show_state: false
         secondary_info:
           attribute: last-changed
         entities:
-          - entity: input_boolean.master_bedroom_screen_camera_switching
+          - entity: input_boolean.kitchen_screen_camera_switching
             name: Switching
             tap_action:
               action: call-service
               service: input_boolean.toggle
               service_data:
-                entity_id: input_boolean.master_bedroom_screen_camera_switching
+                entity_id: input_boolean.kitchen_screen_camera_switching
           - icon: mdi:rewind
             tap_action:
               action: call-service
               service: input_select.select_previous
               service_data:
-                entity_id: input_select.master_bedroom_screen_themes
+                entity_id: input_select.kitchen_screen_themes
                 cycle: true
           - name: Theme
-            entity: input_select.master_bedroom_screen_themes
+            entity: input_select.kitchen_screen_themes
           - icon: mdi:fast-forward
             tap_action:
               action: call-service
               service: input_select.select_next
               service_data:
-                entity_id: input_select.master_bedroom_screen_themes
+                entity_id: input_select.kitchen_screen_themes
                 cycle: true
   - type: picture-glance
     camera_image: camera.debug_box_camera
